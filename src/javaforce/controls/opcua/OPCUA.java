@@ -45,9 +45,6 @@ public class OPCUA {
     LE.setuint32(packet.data, 4, packet.offset);
   }
 
-  public String read_reply;
-  public char read_chunkType;
-
   private void read_packet(InputStream is, Packet packet, int offset, int length) throws Exception {
     int total_read = 0;
     while (total_read < length) {
@@ -62,14 +59,18 @@ public class OPCUA {
   public Packet read_packet(InputStream is) throws Exception {
     Packet packet = new Packet(new byte[8], Endian.L);
     read_packet(is, packet, 0, 8);
-    read_reply = packet.readString(3);
-    read_chunkType = (char)packet.readByte();
+    String read_reply = packet.readString(3);
+    char read_chunkType = (char)packet.readByte();
     int len = packet.readInt();
     packet.setLength(len);
     len -= 8;  //exclude header
     read_packet(is, packet, 8, len);
     packet.offset = 8;  //start read after header
     return packet;
+  }
+
+  public String get_packet_msg_type(Packet packet) {
+    return new String(packet.data, 0, 3);
   }
 
   //messages

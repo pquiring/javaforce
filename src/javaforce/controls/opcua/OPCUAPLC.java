@@ -171,7 +171,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(ACK)) throw new Exception("OPCUA.hello:expecting ACK");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(ACK)) throw new Exception("OPCUA.hello:expecting ACK");
     int version = packet.readInt();
     int rec_buf_size = packet.readInt();
     int snd_buf_size = packet.readInt();
@@ -221,7 +222,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(OPN)) throw new Exception("OPCUA.open_secure_channel:expecting OPN");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(OPN)) throw new Exception("OPCUA.open_secure_channel:expecting OPN");
     packet.readInt();  //secure channel id
     int strlen = packet.readInt();  //strlen
     packet.readString(strlen);  //secure channel uri
@@ -329,7 +331,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(MSG)) throw new Exception("OPCUA.create_session_request:expecting MSG");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.create_session_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -478,7 +481,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(MSG)) throw new Exception("OPCUA.activate_session_request:expecting MSG");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.activate_session_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -542,7 +546,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(MSG)) throw new Exception("OPCUA.close_session_request:expecting MSG");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.close_session_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -616,7 +621,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(MSG)) throw new Exception("OPCUA.read_request:expecting MSG");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.read_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -756,7 +762,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
     patch_header_length(packet);
     os.write(packet.toByteArray());
     packet = read_packet(is);
-    if (!read_reply.equals(MSG)) throw new Exception("OPCUA.write_request:expecting MSG");
+    String msg_type = get_packet_msg_type(packet);
+    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.write_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
