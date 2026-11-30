@@ -59,8 +59,8 @@ public class OPCUA {
   public Packet read_packet(InputStream is) throws Exception {
     Packet packet = new Packet(new byte[8], Endian.L);
     read_packet(is, packet, 0, 8);
-    String read_reply = packet.readString(3);
-    char read_chunkType = (char)packet.readByte();
+    String msg_type = packet.readString(3);
+    char chunk_type = (char)packet.readByte();
     int len = packet.readInt();
     packet.setLength(len);
     len -= 8;  //exclude header
