@@ -72,6 +72,12 @@ public class OPCUA {
     return packet;
   }
 
+  //messages
+  public static final String HEL = "HEL";  //hello
+  public static final String ACK = "ACK";  //ack
+  public static final String OPN = "OPN";  //open secure channel
+  public static final String MSG = "MSG";  //message
+
   public static final byte NODE_ID_BYTE = 0x00;  //two byte encoding
   public static final byte NODE_ID_SHORT = 0x01;  //four byte encoding
   public static final byte NODE_ID_INT = 0x02;  //numeric encoding
@@ -82,6 +88,8 @@ public class OPCUA {
   public static final short INDEX_0 = 0;
   public static final short INDEX_1 = 1;
 
+  public static final short GET_ENDPOINTS_REQ = 0x01ac;
+  public static final short GET_ENDPOINTS_RES = 0x01af;
   public static final short OPEN_SECURE_CHANNEL_REQ = 0x01be;
   public static final short OPEN_SECURE_CHANNEL_RES = 0x01c1;
   public static final short CREATE_SESSION_REQ = 0x01cd;
@@ -90,14 +98,16 @@ public class OPCUA {
   public static final short ACTIVATE_SESSION_RES = 0x01d6;
   public static final short CLOSE_SESSION_REQ = 0x01d9;
   public static final short CLOSE_SESSION_RES = 0x01dc;
+  public static final short BROWSE_TAG_REQ = 0x020f;
+  public static final short BROWSE_TAG_RES = 0x0212;
   public static final short READ_TAG_REQ = 0x0277;
   public static final short READ_TAG_RES = 0x027a;
   public static final short WRITE_TAG_REQ = 0x02a1;
   public static final short WRITE_TAG_RES = 0x02a4;
 
   //standard pre-defined tag numerics
-  public static final int MAX_READ_TAGS = 10705;
-  public static final int MAX_WRITE_TAGS = 10707;
+  public static final int MAX_READ_TAGS = 11705;
+  public static final int MAX_WRITE_TAGS = 11707;
 
   public static final short USER_TOKEN = 0x144;
 
@@ -130,6 +140,12 @@ public class OPCUA {
   public static final byte TYPE_VARIANT = 0x18;
   public static final byte TYPE_DIAG = 0x19;
 
+  public static final String SECURITY_POLICY_NONE = "http://opcfoundation.org/UA/SecurityPolicy#None";
+  public static final String SECURITY_POLICY_BASIC128_RSA15 = "http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15";
+  public static final String SECURITY_POLICY_BASIC256 = "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
+  public static final String SECURITY_POLICY_BASIC256_SHA256 = "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256";
+
+  public static final String TRANSPORT_PROFILE = "http://opcfoundation.org/UA-Profile/Transport/uatcp-uasc-uabinary";
 
   public Object read_node_id(Packet packet) throws Exception {
     //see https://reference.opcfoundation.org/specs/OPC-10000-6/5.2.2.9
@@ -163,6 +179,44 @@ public class OPCUA {
         return id;  //byte[]
     }
     return null;
+  }
+
+  public String read_string(Packet packet) throws Exception {
+    int len = packet.readInt();
+    if (len == 0 || len == -1) return null;
+    return packet.readString(len);
+  }
+
+  public String[] read_strings(Packet packet) throws Exception {
+    int len = packet.readInt();
+    if (len == 0 || len == -1) return null;
+    String[] strs = new String[len];
+    for(int a=0;a<len;a++) {
+      strs[a] = read_string(packet);
+    }
+    return strs;
+  }
+
+  public String read_text(Packet packet) throws Exception {
+    String text = null;
+    byte encoding = packet.readByte();
+    if ((encoding & 0x01) == 0x01) {
+      //has locale info
+      read_string(packet);  //"en"
+    }
+    if ((encoding & 0x02) == 0x02) {
+      //has text
+      text = read_string(packet);
+    }
+    return text;
+  }
+
+  public byte[] read_blob(Packet packet) throws Exception {
+    int len = packet.readInt();
+    if (len == 0 || len == -1) return null;
+    byte[] data = new byte[len];
+    packet.read(data);
+    return data;
   }
 
   public void write_node_id(Packet packet, byte type, Object node_id) throws Exception {
@@ -203,6 +257,56 @@ public class OPCUA {
         packet.writeInt(opaque.length);
         packet.write(opaque);
         break;
+    }
+  }
+
+  public void write_string(Packet packet, String str) throws Exception {
+    if (str == null) {
+      packet.writeInt(-1);
+    } else {
+      packet.writeInt(str.length());
+      packet.write(str.getBytes());
+    }
+  }
+
+  public void write_strings(Packet packet, String[] strs) throws Exception {
+    if (strs == null) {
+      packet.writeInt(0);
+    } else {
+      packet.writeInt(strs.length);
+      for(int a=0;a<strs.length;a++) {
+        write_string(packet, strs[a]);
+      }
+    }
+  }
+
+  public void write_text(Packet packet, String str) throws Exception {
+    write_text(packet, null, str);
+  }
+
+  public void write_text(Packet packet, String locale, String str) throws Exception {
+    byte encoding = 0;  //encoding (0x01 = has locale info : 0x02 = has text)
+    if (locale != null) {
+      encoding |= 0x01;
+    }
+    if (str != null) {
+      encoding |= 0x02;
+    }
+    packet.writeByte(encoding);
+    if (locale != null) {
+      write_string(packet, locale);
+    }
+    if (str != null) {
+      write_string(packet, str);
+    }
+  }
+
+  public void write_blob(Packet packet, byte[] blob) throws Exception {
+    if (blob == null) {
+      packet.writeInt(-1);
+    } else {
+      packet.writeInt(blob.length);
+      packet.write(blob);
     }
   }
 

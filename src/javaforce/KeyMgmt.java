@@ -253,6 +253,17 @@ public class KeyMgmt {
     }
   }
 
+  public static KeyMgmt getDefaultServer() {
+    String file = JF.getConfigPath() + "/javaforce-server.ks";
+    if (new File(file).exists()) {
+      return new KeyMgmt(file, "password");
+    } else {
+      KeyParams params = new KeyParams();
+      params.dname = "CN=javaforce.sourceforge.net, O=server, OU=webserver, C=CA";
+      return create(file, "password", "server", params, "password");
+    }
+  }
+
   /** Creates new keystore with private/public keys.
    *
    * @param storefile = file name

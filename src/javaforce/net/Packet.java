@@ -75,6 +75,12 @@ public class Packet {
     length = 0;
   }
 
+  /** Reset for read/write operations. */
+  public void reset() {
+    offset = 0;
+    length = 0;
+  }
+
   /** Grow or shrink data buffer. */
   public void setLength(int new_length) {
     byte[] new_data = new byte[new_length];
@@ -102,6 +108,11 @@ public class Packet {
   public byte readByte() throws Exception {
     if (offset >= length) throw new Exception("Buffer underflow");
     return data[offset++];
+  }
+
+  /** Read UTF8 char. */
+  public char readChar() throws Exception {
+    return (char)readByte();
   }
 
   public short readShort() throws Exception {
@@ -159,6 +170,11 @@ public class Packet {
     if (offset > length) {
       length = offset;
     }
+  }
+
+  /** Write UTF8 char. */
+  public void writeChar(char value) throws Exception {
+    writeByte((byte)value);
   }
 
   public void writeShort(short value) throws Exception {

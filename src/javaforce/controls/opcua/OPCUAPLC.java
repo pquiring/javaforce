@@ -35,12 +35,6 @@ public class OPCUAPLC extends OPCUA implements PLC {
   public static final int PORT_DEFAULT = 4840;
   public static final int PORT_IGNITION = 62541;
 
-  //messages
-  private static final String HEL = "HEL";  //hello
-  private static final String ACK = "ACK";  //ack
-  private static final String OPN = "OPN";  //open secure channel
-  private static final String MSG = "MSG";  //message
-
   //context
   private int channel_id;
   private int token_id;
@@ -188,7 +182,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
   private void open_secure_channel() throws Exception {
     seq_num = 1;
     req_id = 1;
-    String uri = "http://opcfoundation.org/UA/SecurityPolicy#None";
+    String uri = SECURITY_POLICY_NONE;
     Packet packet = new Packet(Endian.L);
     write_header(packet, OPN);
     packet.writeInt(0);  //secure channel id
