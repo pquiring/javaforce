@@ -32,7 +32,7 @@ public class OPCUAServer extends OPCUA {
 
   /** Start Server on default port (4840). */
   public boolean start() {
-    return start(OPCUAPLC.PORT_DEFAULT);
+    return start(PORT_DEFAULT);
   }
 
   /** Start Server on custom port. */
@@ -894,13 +894,23 @@ public class OPCUAServer extends OPCUA {
 
   /** Unit test. */
   public static void main(String[] args) {
+    OPCUAServer server = new OPCUAServer();
     int port = PORT_DEFAULT;
     for(String arg : args) {
       if (arg.startsWith("--port=")) {
         port = Integer.valueOf(arg.substring(7));
       }
+      if (arg.startsWith("--register=")) {
+        //--register=TYPE:NAME:HOST
+        String[] url = arg.substring(11).split("[:]");
+        String type = url[0];
+        String name = url[1];
+        String host = url[2];
+        PLC plc = PLCFactory.create(type);
+        plc.connect(host);
+        server.registerPLC(name, plc);
+      }
     }
-    OPCUAServer server = new OPCUAServer();
     server.start(port);
     while (server.isActive()) {
       JF.sleep(1000);
