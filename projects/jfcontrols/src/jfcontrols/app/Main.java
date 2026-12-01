@@ -50,6 +50,8 @@ public class Main implements WebUIHandler {
     try { FunctionService.main(); } catch (Exception e) {JFLog.log(e);}
     //start api server
     try { APIService.main(); } catch (Exception e) {JFLog.log(e);}
+    //start OPC UA server
+    try { OPCUAService.start(); } catch (Exception e) {JFLog.log(e);}
     //init https keys
     try { initSecureWebKeys(); } catch (Exception e) {JFLog.log(e);}
     //start webui server
@@ -158,6 +160,7 @@ public class Main implements WebUIHandler {
     FunctionService.cancel();
     TagsService.cancel();
     Database.stop();
+    OPCUAService.stop();
     System.gc();
   }
 
