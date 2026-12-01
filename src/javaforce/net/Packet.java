@@ -81,6 +81,11 @@ public class Packet {
     length = 0;
   }
 
+  /** Returns bytes available to read. */
+  public int available() {
+    return length - offset;
+  }
+
   /** Grow or shrink data buffer. */
   public void setLength(int new_length) {
     byte[] new_data = new byte[new_length];

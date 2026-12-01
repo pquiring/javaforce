@@ -27,13 +27,10 @@ public class OPCUAPLC extends OPCUA implements PLC {
 
   private static Object connect_lock = new Object();
 
-  public static boolean debug = true;
+  public static boolean debug = false;
+  public static boolean validate = true;
   public static int port = 4840;
   public Exception lastException;
-
-  //known ports
-  public static final int PORT_DEFAULT = 4840;
-  public static final int PORT_IGNITION = 62541;
 
   //context
   private int channel_id;
@@ -160,7 +157,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
   private void hello(String host) throws Exception {
     url = "opc.tcp://" + host + ":" + port;
     Packet packet = new Packet(Endian.L);
-    write_header(packet, HEL);
+    write_header(packet, MSG_TYPE_HEL);
     packet.writeInt(0);  //version
     packet.writeInt(64 * 1024 - 1);  //rec buf size
     packet.writeInt(64 * 1024 - 1);  //send buf size
@@ -172,7 +169,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(ACK)) throw new Exception("OPCUA.hello:expecting ACK");
+    if (!msg_type.equals(MSG_TYPE_ACK)) throw new Exception("OPCUA.hello:expecting ACK");
     int version = packet.readInt();
     int rec_buf_size = packet.readInt();
     int snd_buf_size = packet.readInt();
@@ -185,7 +182,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     req_id = 1;
     String uri = SECURITY_POLICY_NONE;
     Packet packet = new Packet(Endian.L);
-    write_header(packet, OPN);
+    write_header(packet, MSG_TYPE_OPN);
     packet.writeInt(0);  //secure channel id
     packet.writeInt(uri.length());  //strlen
     packet.writeString(uri);  //secure channel uri
@@ -223,7 +220,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(OPN)) throw new Exception("OPCUA.open_secure_channel:expecting OPN");
+    if (!msg_type.equals(MSG_TYPE_OPN)) throw new Exception("OPCUA.open_secure_channel:expecting OPN");
     packet.readInt();  //secure channel id
     int strlen = packet.readInt();  //strlen
     packet.readString(strlen);  //secure channel uri
@@ -239,7 +236,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
       toUnix(packet.readLong());  //timestamp
       packet.readInt();  //request handle
       int res = packet.readInt();  //service result (0=success)
-      if (res != 0) {
+      if (res != SC_SUCCESS) {
         throw new Exception("OPCUA.open_secure_channel:failed:result=0x" + Integer.toHexString(res));
       }
       packet.readByte();  //service diag
@@ -279,8 +276,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
   private void create_session_request() throws Exception {
     Packet packet = new Packet(Endian.L);
     seq_num++;
-    req_id = 10;  //why???
-    write_header(packet, MSG, channel_id, token_id, seq_num, req_id);
+    req_id = 10;  //why not increment???
+    write_header(packet, MSG_TYPE_MSG, channel_id, token_id, seq_num, req_id);
     //type_id {
       write_node_id(packet, NODE_ID_SHORT, INDEX_0, CREATE_SESSION_REQ);
     //}
@@ -332,7 +329,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.create_session_request:expecting MSG");
+    if (!msg_type.equals(MSG_TYPE_MSG)) throw new Exception("OPCUA.create_session_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -346,7 +343,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
         toUnix(packet.readLong());  //timestamp
         packet.readInt();  //req handle
         int res = packet.readInt();  //service result (0=success)
-        if (res != 0) {
+        if (res != SC_SUCCESS) {
           throw new Exception("OPCUA.create_session_request:failed:result=0x" + Integer.toHexString(res));
         }
         packet.readByte();  //service diag
@@ -416,13 +413,14 @@ public class OPCUAPLC extends OPCUA implements PLC {
       //}
       packet.readInt();  //max msg size
     //}
+    if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
   }
 
   private void activate_session_request(String user, String pass) throws Exception {
     Packet packet = new Packet(Endian.L);
     seq_num++;
     req_id++;
-    write_header(packet, MSG, channel_id, token_id, seq_num, req_id);
+    write_header(packet, MSG_TYPE_MSG, channel_id, token_id, seq_num, req_id);
     //type_id {
       write_node_id(packet, NODE_ID_SHORT, INDEX_0, ACTIVATE_SESSION_REQ);
     //}
@@ -482,7 +480,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.activate_session_request:expecting MSG");
+    if (!msg_type.equals(MSG_TYPE_MSG)) throw new Exception("OPCUA.activate_session_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -496,7 +494,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
         toUnix(packet.readLong());  //timestamp
         packet.readInt();  //req handle
         int res = packet.readInt();  //service result (0=success)
-        if (res != 0) {
+        if (res != SC_SUCCESS) {
           throw new Exception("OPCUA.activate_session_request:failed:result=0x" + Integer.toHexString(res));
         }
         packet.readByte();  //service diag
@@ -514,13 +512,14 @@ public class OPCUAPLC extends OPCUA implements PLC {
       packet.readInt();  //Array of Status code
       packet.readInt();  //diag info
     //}
+    if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
   }
 
   private void close_session_request() throws Exception {
     Packet packet = new Packet(Endian.L);
     seq_num++;
     req_id++;
-    write_header(packet, MSG, channel_id, token_id, seq_num, req_id);
+    write_header(packet, MSG_TYPE_MSG, channel_id, token_id, seq_num, req_id);
     //type_id {
       write_node_id(packet, NODE_ID_SHORT, INDEX_0, CLOSE_SESSION_REQ);
     //}
@@ -547,7 +546,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.close_session_request:expecting MSG");
+    if (!msg_type.equals(MSG_TYPE_MSG)) throw new Exception("OPCUA.close_session_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -561,7 +560,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
         toUnix(packet.readLong());  //timestamp
         packet.readInt();  //req handle
         int res = packet.readInt();  //service result (0=success)
-        if (res != 0) {
+        if (res != SC_SUCCESS) {
           throw new Exception("OPCUA.close_session_request:failed:result=0x" + Integer.toHexString(res));
         }
         packet.readByte();  //service diag
@@ -574,13 +573,14 @@ public class OPCUAPLC extends OPCUA implements PLC {
         //}
       //}
     //}
+    if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
   }
 
   private byte[][] read_request(String[] tags) throws Exception {
     Packet packet = new Packet(Endian.L);
     seq_num++;
     req_id++;
-    write_header(packet, MSG, channel_id, token_id, seq_num, req_id);
+    write_header(packet, MSG_TYPE_MSG, channel_id, token_id, seq_num, req_id);
     //type_id {
       write_node_id(packet, NODE_ID_SHORT, INDEX_0, READ_TAG_REQ);
     //}
@@ -622,7 +622,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.read_request:expecting MSG");
+    if (!msg_type.equals(MSG_TYPE_MSG)) throw new Exception("OPCUA.read_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -636,7 +636,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
         toUnix(packet.readLong());  //timestamp
         packet.readInt();  //req handle
         int res = packet.readInt();  //service result (0=success)
-        if (res != 0) {
+        if (res != SC_SUCCESS) {
           throw new Exception("OPCUA.read_request:failed:result=0x" + Integer.toHexString(res));
         }
         packet.readByte();  //service diag
@@ -693,6 +693,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
         packet.readInt();  //diags array size (0)
       //}
     //}
+    if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
     return results;
   }
 
@@ -700,7 +701,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     Packet packet = new Packet(Endian.L);
     seq_num++;
     req_id++;
-    write_header(packet, MSG, channel_id, token_id, seq_num, req_id);
+    write_header(packet, MSG_TYPE_MSG, channel_id, token_id, seq_num, req_id);
     //type_id {
       write_node_id(packet, NODE_ID_SHORT, INDEX_0, WRITE_TAG_REQ);
     //}
@@ -731,6 +732,15 @@ public class OPCUAPLC extends OPCUA implements PLC {
           packet.writeInt(-1);  //index range
           //DataValue {
             packet.writeByte((byte)0x01);  //encoding mask : 1 = has value
+            if (tagType == TagType.any) {
+              switch (data.length) {
+                case 1: tagType = TagType.int8; break;
+                case 2: tagType = TagType.int16; break;
+                case 4: tagType = TagType.int32; break;
+                case 8: tagType = TagType.int64; break;
+                default: throw new Exception("OPCUAPLC.write_tag:Unknown tag type:0x" + Integer.toHexString(tagType));
+              }
+            }
             switch (tagType) {
               case TagType.bit:
                 packet.writeByte(TYPE_BOOLEAN);
@@ -753,6 +763,8 @@ public class OPCUAPLC extends OPCUA implements PLC {
               case TagType.float64:
                 packet.writeByte(TYPE_FLOAT64);
                 break;
+              default:
+                throw new Exception("OPCUAPLC.write_tag:Unknown tag type:0x" + Integer.toHexString(tagType));
             }
             packet.write(data);
           //}
@@ -763,7 +775,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
     os.write(packet.toByteArray());
     packet = read_packet(is);
     String msg_type = get_packet_msg_type(packet);
-    if (!msg_type.equals(MSG)) throw new Exception("OPCUA.write_request:expecting MSG");
+    if (!msg_type.equals(MSG_TYPE_MSG)) throw new Exception("OPCUA.write_request:expecting MSG");
     packet.readInt();  //channel id
     packet.readInt();  //token id
     packet.readInt();  //seq #
@@ -777,7 +789,7 @@ public class OPCUAPLC extends OPCUA implements PLC {
         toUnix(packet.readLong());  //timestamp
         packet.readInt();  //req handle
         int res = packet.readInt();  //service result (0=success)
-        if (res != 0) {
+        if (res != SC_SUCCESS) {
           throw new Exception("OPCUA.write_request:failed:result=0x" + Integer.toHexString(res));
         }
         packet.readByte();  //service diag
@@ -800,5 +812,6 @@ public class OPCUAPLC extends OPCUA implements PLC {
         packet.readInt();  //diags array size (0)
       //}
     //}
+    if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
   }
 }

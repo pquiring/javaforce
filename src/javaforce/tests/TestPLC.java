@@ -21,7 +21,9 @@ public class TestPLC {
       usage();
       return;
     }
-    OPCUAPLC.setPort(OPCUAPLC.PORT_IGNITION);
+    if (true) {
+      OPCUAPLC.setPort(OPCUAPLC.PORT_IGNITION);
+    }
     String action = args[0].toLowerCase();
     switch (action) {
       case "readtag": readtag(args); break;

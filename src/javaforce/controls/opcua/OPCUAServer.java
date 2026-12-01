@@ -9,7 +9,7 @@ import javaforce.*;
 import javaforce.controls.*;
 import javaforce.net.*;
 
-/** OPC UA Server (WIP).
+/** OPC UA Server.
  *
  * @author pquiring
  */
@@ -22,17 +22,24 @@ public class OPCUAServer extends OPCUA {
   private boolean active;
   private byte[] server_cert;
 
+  private static boolean debug = false;
+  private static boolean validate = true;
+
+  /** Register a PLC. */
   public void registerPLC(String name, PLC plc) {
     plcs.put(name, plc);
   }
 
+  /** Start Server on default port (4840). */
   public boolean start() {
-    return start(4840);
+    return start(OPCUAPLC.PORT_DEFAULT);
   }
 
+  /** Start Server on custom port. */
   public boolean start(int port) {
     if (ss != null) return false;
     try {
+      JFLog.log("OPCUAServer starting on port " + port);
       load_cert();
       ss = new ServerSocket(port);
       active = true;
@@ -45,6 +52,24 @@ public class OPCUAServer extends OPCUA {
     }
   }
 
+  /** Stop Server. */
+  public boolean stop() {
+    if (!active) return false;
+    JFLog.log("OPCUAServer stopping...");
+    active = false;
+    if (ss != null) {
+      try { ss.close(); } catch (Exception e) {}
+      ss = null;
+    }
+    return true;
+  }
+
+  /** Returns true if Server is active. */
+  public boolean isActive() {
+    return active;
+  }
+
+  /** Load server certificate for password encryption. */
   private void load_cert() {
     try {
       server_cert = KeyMgmt.getDefaultServer().getCRT("server").getEncoded();
@@ -101,6 +126,7 @@ public class OPCUAServer extends OPCUA {
     private int req_id;
     private byte[] server_nonce;
     private GUID session_id;
+    private byte[] auth_id;
 
     public Client(Socket s) {
       this.s = s;
@@ -112,18 +138,19 @@ public class OPCUAServer extends OPCUA {
       }
       client_active = true;
       try {
+        is = s.getInputStream();
+        os = s.getOutputStream();
         while (client_active && s.isConnected()) {
           //read packet
           packet = read_packet(is);
           //decode packet
-          String msg_type = packet.readString(3);
-          byte chuck_type = packet.readByte();  //'F'
-          int packet_len = packet.readInt();
+          String msg_type = get_packet_msg_type(packet);
+          if (debug) JFLog.log("msg_type=" + msg_type);
           switch (msg_type) {
-            case HEL: hello_response(); break;
-            case OPN: open_secure_channel_response(); break;
-            case MSG: message_response(); break;
-            default: throw new Exception("");
+            case MSG_TYPE_HEL: hello_response(); break;
+            case MSG_TYPE_OPN: open_secure_channel_response(); break;
+            case MSG_TYPE_MSG: message_response(); break;
+            default: throw new Exception("Unknown msg_type:" + msg_type);
           }
         }
       } catch (Exception e) {
@@ -136,6 +163,7 @@ public class OPCUAServer extends OPCUA {
     }
 
     public void disconnect() {
+      client_active = false;
       if (s != null) {
         try { s.close(); } catch (Exception e) {}
         s = null;
@@ -152,9 +180,15 @@ public class OPCUAServer extends OPCUA {
       session_id = GUID.generate();
     }
 
+    private void generate_auth_id() {
+      Random r = new Random();
+      auth_id = new byte[32];
+      r.nextBytes(auth_id);
+    }
+
     private void hello_response() throws Exception {
       Packet reply = new Packet(Endian.L);
-      write_header(reply, ACK);
+      write_header(reply, MSG_TYPE_ACK);
       reply.writeInt(0);  //version
       reply.writeInt(64 * 1024 - 1);  //recv buffer size
       reply.writeInt(64 * 1024 - 1);  //send buffer size
@@ -192,18 +226,19 @@ public class OPCUAServer extends OPCUA {
         byte[] client_nonce = read_blob(packet);  //null
         int req_lifetime = packet.readInt();
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, OPN);
+      write_header(reply, MSG_TYPE_OPN);
       channel_id = get_next_channel_id();
       token_id = get_next_token_id();
       reply.writeInt(channel_id);  //channel id
-      reply.writeString(SECURITY_POLICY_NONE);  //policy uri
+      write_string(reply, SECURITY_POLICY_NONE);  //policy uri
       reply.writeInt(-1);  //sender cert
       reply.writeInt(-1);  //recv cert thumbprint
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, OPEN_SECURE_CHANNEL_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, OPEN_SECURE_CHANNEL_RES);
       //}
       //OpenSecureChannelResponse {
         //ResponseHeader {
@@ -283,8 +318,9 @@ public class OPCUAServer extends OPCUA {
           //}
         //}
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
@@ -332,16 +368,18 @@ public class OPCUAServer extends OPCUA {
         long session_timeout = packet.readLong();
         int max_msg_size = packet.readInt();
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       generate_nonce();
       generate_session_id();
+      generate_auth_id();
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, CREATE_SESSION_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, CREATE_SESSION_RES);
       //}
       //CreateSessionResponse {
         //ResponseHeader {
@@ -360,7 +398,7 @@ public class OPCUAServer extends OPCUA {
             write_node_id(reply, NODE_ID_STRING, "Session:" + session_id.toString(false, false));
           //}
           //type_id {
-            write_node_id(reply, NODE_ID_STRING, "authentication-id");
+            write_node_id(reply, NODE_ID_OPAQUE, auth_id);
           //}
         //}
         reply.writeLong(120000);  //session timeout
@@ -435,30 +473,33 @@ public class OPCUAServer extends OPCUA {
           packet.readInt();  //array of String
         //}
         //UserIdentityToken {
-          int token_length = packet.readInt();  //struct length (ignored)
           short token_type = (short)read_node_id(packet);
           if (token_type != USER_TOKEN) {
-            throw new Exception("Unknown UserIdendtityToken");
+            throw new Exception("Unknown UserIdentityToken:0x" + Integer.toHexString(token_type));
           }
           byte encoding_bits = packet.readByte();
-          String type = read_string(packet);  //"username"
-          String username = read_string(packet);  //username
-          byte[] pass = read_blob(packet);  //encoded password
-          String pass_encoding = read_string(packet);  //encryption algo
+          //UserNameIdentityToken {
+            int token_length = packet.readInt();  //struct length (ignored)
+            String type = read_string(packet);  //"username"
+            String username = read_string(packet);  //username
+            byte[] pass = read_blob(packet);  //encoded password
+            String pass_encoding = read_string(packet);  //encryption algo
+          //}
         //}
         //UserTokenSignature {
           read_string(packet);
           read_blob(packet);
         //}
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, ACTIVATE_SESSION_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, ACTIVATE_SESSION_RES);
       //}
       //ActivateSessionResponse {
         //ResponseHeader {
@@ -499,14 +540,15 @@ public class OPCUAServer extends OPCUA {
         //}
         packet.readByte();  //delete subscriptions
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, CLOSE_SESSION_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, CLOSE_SESSION_RES);
       //}
       //CloseSessionResponse {
         //ResponseHeader {
@@ -552,14 +594,15 @@ public class OPCUAServer extends OPCUA {
           int node_result_mask = packet.readInt();  //result mask (0x3f)
         }
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, BROWSE_TAG_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, BROWSE_TAG_RES);
       //}
       //BrowseResponse {
         //ResponseHeader {
@@ -648,14 +691,15 @@ public class OPCUAServer extends OPCUA {
           //}
         }
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, READ_TAG_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, READ_TAG_RES);
       //}
       //ReadResponse {
         //ResponseHeader {
@@ -751,8 +795,6 @@ public class OPCUAServer extends OPCUA {
             byte mask = packet.readByte();
           //}
         //}
-        packet.readLong();  //max age
-        int ts_bits = packet.readInt();  //timestamps (0x02 = both)
         int count = packet.readInt();
         String[] tags = new String[count];
         boolean[] results = new boolean[count];
@@ -792,16 +834,18 @@ public class OPCUAServer extends OPCUA {
                 case TYPE_FLOAT64:
                   value = new byte[8];
                   break;
+                default:
+                  throw new Exception("OPCUAServer:write_tag_response:unknown tag type:0x" + Integer.toHexString(type));
               }
               if (value != null) {
                 packet.read(value);
               }
               String tag = tags[a];
               //[plc]tag
-              if (!tag.startsWith("[")) throw new Exception("bad tag format");
+              if (!tag.startsWith("[")) throw new Exception("OPCUAServer:bad tag format");
               tag = tag.substring(1);
               int idx = tag.indexOf("]");
-              if (idx == -1) throw new Exception("bad tag format");
+              if (idx == -1) throw new Exception("OPCUAServer:bad tag format");
               String plc_name = tag.substring(0, idx);
               tag = tag.substring(idx + 1);
               PLC plc = plcs.get(plc_name);
@@ -812,14 +856,15 @@ public class OPCUAServer extends OPCUA {
           //}
         }
       //}
+      if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
       Packet reply = new Packet(Endian.L);
-      write_header(reply, MSG);
+      write_header(reply, MSG_TYPE_MSG);
       reply.writeInt(channel_id);  //channel id
       reply.writeInt(token_id);  //token id
       reply.writeInt(seq_num);  //seq num
       reply.writeInt(req_id);  //req id
       //type_id {
-        write_node_id(packet, NODE_ID_SHORT, INDEX_0, WRITE_TAG_RES);
+        write_node_id(reply, NODE_ID_SHORT, INDEX_0, WRITE_TAG_RES);
       //}
       //ReadResponse {
         //ResponseHeader {
@@ -837,13 +882,28 @@ public class OPCUAServer extends OPCUA {
         //}
         reply.writeInt(count);  //Array of StatusCode
         for(int a=0;a<count;a++) {
-          int sc = (results[a] ? 0 : -1);  //status code (0=success)
+          int sc = (results[a] ? SC_SUCCESS : SC_FAILED);  //status code
           reply.writeInt(sc);
         }
         reply.writeInt(0);  //diag infos
       //}
       patch_header_length(reply);
       os.write(reply.toByteArray());
+    }
+  }
+
+  /** Unit test. */
+  public static void main(String[] args) {
+    int port = PORT_DEFAULT;
+    for(String arg : args) {
+      if (arg.startsWith("--port=")) {
+        port = Integer.valueOf(arg.substring(7));
+      }
+    }
+    OPCUAServer server = new OPCUAServer();
+    server.start(port);
+    while (server.isActive()) {
+      JF.sleep(1000);
     }
   }
 }

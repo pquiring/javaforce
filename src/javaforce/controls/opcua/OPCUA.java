@@ -56,6 +56,10 @@ public class OPCUA {
     }
   }
 
+  /** Reads OPC packet.
+   * The header is already read.
+   * Use get_packet_msg_type() to retrieve the msg_type from header.
+   */
   public Packet read_packet(InputStream is) throws Exception {
     Packet packet = new Packet(new byte[8], Endian.L);
     read_packet(is, packet, 0, 8);
@@ -69,22 +73,23 @@ public class OPCUA {
     return packet;
   }
 
+  /** Retrieve msg_type from packet. */
   public String get_packet_msg_type(Packet packet) {
     return new String(packet.data, 0, 3);
   }
 
   //messages
-  public static final String HEL = "HEL";  //hello
-  public static final String ACK = "ACK";  //ack
-  public static final String OPN = "OPN";  //open secure channel
-  public static final String MSG = "MSG";  //message
+  public static final String MSG_TYPE_HEL = "HEL";  //hello
+  public static final String MSG_TYPE_ACK = "ACK";  //ack
+  public static final String MSG_TYPE_OPN = "OPN";  //open secure channel
+  public static final String MSG_TYPE_MSG = "MSG";  //message
 
   public static final byte NODE_ID_BYTE = 0x00;  //two byte encoding
   public static final byte NODE_ID_SHORT = 0x01;  //four byte encoding
   public static final byte NODE_ID_INT = 0x02;  //numeric encoding
   public static final byte NODE_ID_STRING = 0x03;  //string encoding
   public static final byte NODE_ID_GUID = 0x04;  //guid encoding
-  public static final byte NODE_ID_OPAQUE = 0x05;  //opaque encoding
+  public static final byte NODE_ID_OPAQUE = 0x05;  //opaque encoding (byte array)
 
   public static final short INDEX_0 = 0;
   public static final short INDEX_1 = 1;
@@ -115,6 +120,7 @@ public class OPCUA {
   public static final int ATTR_VALUE = 0x0d;
 
   //data type : see https://reference.opcfoundation.org/specs/OPC-10000-6/5.1.2
+  public static final byte TYPE_NULL = 0x00;
   public static final byte TYPE_BOOLEAN = 0x01;
   public static final byte TYPE_INT8 = 0x02;
   public static final byte TYPE_UINT8 = 0x03;
@@ -141,6 +147,10 @@ public class OPCUA {
   public static final byte TYPE_VARIANT = 0x18;
   public static final byte TYPE_DIAG = 0x19;
 
+  //status codes : see https://reference.opcfoundation.org/specs/OPC-10000-4/7.38
+  public static final int SC_SUCCESS = 0x0;
+  public static final int SC_FAILED = 0x80000000;
+
   public static final String SECURITY_POLICY_NONE = "http://opcfoundation.org/UA/SecurityPolicy#None";
   public static final String SECURITY_POLICY_BASIC128_RSA15 = "http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15";
   public static final String SECURITY_POLICY_BASIC256 = "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
@@ -148,6 +158,11 @@ public class OPCUA {
 
   public static final String TRANSPORT_PROFILE = "http://opcfoundation.org/UA-Profile/Transport/uatcp-uasc-uabinary";
 
+  //known ports
+  public static final int PORT_DEFAULT = 4840;
+  public static final int PORT_IGNITION = 62541;
+
+  /** Read node_id from packet. */
   public Object read_node_id(Packet packet) throws Exception {
     //see https://reference.opcfoundation.org/specs/OPC-10000-6/5.2.2.9
     byte type = packet.readByte();
@@ -182,12 +197,14 @@ public class OPCUA {
     return null;
   }
 
+  /** Read String from packet. */
   public String read_string(Packet packet) throws Exception {
     int len = packet.readInt();
     if (len == 0 || len == -1) return null;
     return packet.readString(len);
   }
 
+  /** Read Array of Strings from packet. */
   public String[] read_strings(Packet packet) throws Exception {
     int len = packet.readInt();
     if (len == 0 || len == -1) return null;
@@ -198,6 +215,7 @@ public class OPCUA {
     return strs;
   }
 
+  /** Read localized text from packet. */
   public String read_text(Packet packet) throws Exception {
     String text = null;
     byte encoding = packet.readByte();
@@ -212,6 +230,7 @@ public class OPCUA {
     return text;
   }
 
+  /** Read byte array from packet. */
   public byte[] read_blob(Packet packet) throws Exception {
     int len = packet.readInt();
     if (len == 0 || len == -1) return null;
@@ -220,10 +239,12 @@ public class OPCUA {
     return data;
   }
 
+  /** Write node_id to packet. */
   public void write_node_id(Packet packet, byte type, Object node_id) throws Exception {
     write_node_id(packet, type, (short)0, node_id);
   }
 
+  /** Write node_id to packet. */
   public void write_node_id(Packet packet, byte type, short index, Object node_id) throws Exception {
     packet.writeByte(type);
     switch (type) {
@@ -261,6 +282,7 @@ public class OPCUA {
     }
   }
 
+  /** Write String to packet. */
   public void write_string(Packet packet, String str) throws Exception {
     if (str == null) {
       packet.writeInt(-1);
@@ -270,6 +292,7 @@ public class OPCUA {
     }
   }
 
+  /** Write Array of Strings to packet. */
   public void write_strings(Packet packet, String[] strs) throws Exception {
     if (strs == null) {
       packet.writeInt(0);
@@ -281,10 +304,12 @@ public class OPCUA {
     }
   }
 
+  /** Write localized text to packet. */
   public void write_text(Packet packet, String str) throws Exception {
     write_text(packet, null, str);
   }
 
+  /** Write localized text to packet. */
   public void write_text(Packet packet, String locale, String str) throws Exception {
     byte encoding = 0;  //encoding (0x01 = has locale info : 0x02 = has text)
     if (locale != null) {
@@ -302,6 +327,7 @@ public class OPCUA {
     }
   }
 
+  /** Write byte array to packet. */
   public void write_blob(Packet packet, byte[] blob) throws Exception {
     if (blob == null) {
       packet.writeInt(-1);
@@ -325,6 +351,7 @@ public class OPCUA {
 
   //password
 
+  /** Convert encoded certificate to X590Certificate. */
   public X509Certificate parseDerCertificate(byte[] derBytes) throws Exception {
     CertificateFactory factory = CertificateFactory.getInstance("X.509");
     try (ByteArrayInputStream in = new ByteArrayInputStream(derBytes)) {
@@ -334,6 +361,7 @@ public class OPCUA {
 
   public static final String XMLENC_RSA_OAEP_URI = "http://www.w3.org/2001/04/xmlenc#rsa-oaep";
 
+  /** Encode password. */
   public static byte[] encode_password(String securityPolicyUri, String password, byte[] serverNonce, X509Certificate serverCertificate) throws Exception {
     byte[] passwordBytes = password.getBytes();
     byte[] nonceBytes = serverNonce;
