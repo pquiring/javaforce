@@ -1,5 +1,6 @@
 package jfcontrols.tags;
 
+import javaforce.controls.*;
 import javaforce.controls.opcua.*;
 
 /** OPCUAService.
@@ -19,6 +20,18 @@ public class OPCUAService {
     if (server != null) {
       server.stop();
       server = null;
+    }
+  }
+
+  public static void addPLC(String name, PLC plc) {
+    if (server != null) {
+      server.registerPLC(name, plc);
+    }
+  }
+
+  public static void removePLC(String name) {
+    if (server != null) {
+      server.unregisterPLC(name);
     }
   }
 }

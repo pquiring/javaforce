@@ -30,6 +30,11 @@ public class OPCUAServer extends OPCUA {
     plcs.put(name, plc);
   }
 
+  /** Unregister a PLC. */
+  public void unregisterPLC(String name) {
+    plcs.remove(name);
+  }
+
   /** Start Server on default port (4840). */
   public boolean start() {
     return start(PORT_DEFAULT);

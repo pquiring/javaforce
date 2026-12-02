@@ -18,6 +18,7 @@ public class RemoteController {
   private int delay;
   private String ip;
   private int controllerType;
+  private String name;
 
   public RemoteController(int cid, int type, String ip, int speed) {
     this.cid = cid;
@@ -41,6 +42,8 @@ public class RemoteController {
     }
     group = new TagGroup(plc_type, ip);
     group.start(speed);
+    name = "PLC/" + plc_type + "@" + ip;
+    OPCUAService.addPLC(name, group.getPLC());
   }
 
   public void cancel() {
@@ -48,6 +51,7 @@ public class RemoteController {
       group.stop();
       map.clear();
     }
+    OPCUAService.removePLC(name);
   }
 
   public TagBase getTag(String name) {
