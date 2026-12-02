@@ -2231,7 +2231,15 @@ public class JF {
   public static String getAppVersion(String name) {
     try {
       Properties props = getAppProperties(name);
-      return props.getProperty("app.version");
+      String version = props.getProperty("app.version");
+      if (version == null) {
+        props = getAppProperties("javaforce");
+        version = props.getProperty("app.version");
+        if (version == null) {
+          version = "0.0";
+        }
+      }
+      return version;
     } catch (Exception e) {
       JFLog.log(e);
       return null;
