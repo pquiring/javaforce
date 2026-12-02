@@ -43,7 +43,7 @@ public class RemoteController {
     group = new TagGroup(plc_type, ip);
     group.start(delay);
     //TODO : create unique user friendly name
-    name = "PLC_" + plc_type + "@" + ip;
+    name = "PLC_" + ip;
     OPCUAService.addPLC(name, group.getPLC());
   }
 
