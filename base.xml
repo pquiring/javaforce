@@ -95,6 +95,7 @@
 
   <target name="depnatives" unless="uptodate.app.properties">
     <!-- create ${app}.properties -->
+    <mkdir dir="${build}"/>
     <propertyfile file="${build}/${app}.properties">
       <entry key="app.name" value="${app}" />
       <entry key="app.version" value="${version}" />
