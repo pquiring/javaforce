@@ -35,6 +35,7 @@ public class Panels {
         case "jfc_error_textarea": context.jfc_error_textarea = panel; break;
         case "jfc_confirm": context.jfc_confirm = panel; break;
         case "jfc_login": context.jfc_login = panel; break;
+        case "jfc_change_password": context.jfc_change_password = panel; break;
         case "jfc_menu": context.jfc_menu = panel; break;
         default:
       }

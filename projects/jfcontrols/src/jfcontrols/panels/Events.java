@@ -368,11 +368,10 @@ public class Events {
         break;
       }
       case "jfc_config_password": {
-        Panel panel = client.getPanel();
         ((TextField)context.getComponent("jfc_password_old")).setText("");
         ((TextField)context.getComponent("jfc_password_new")).setText("");
         ((TextField)context.getComponent("jfc_password_confirm")).setText("");
-        context.getComponent("jfc_change_password").setVisible(true);
+        context.jfc_change_password.setVisible(true);
         break;
       }
       case "jfc_change_password_ok": {

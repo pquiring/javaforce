@@ -41,6 +41,7 @@ public class ClientContext extends Thread {
   public Label jfc_confirm_msg;
   public PopupPanel jfc_login;
   public PopupPanel jfc_menu;
+  public PopupPanel jfc_change_password;
 //  public ArrayList<Component> popups = new ArrayList<>();
   public ArrayList<Component> cmps = new ArrayList<>();
 
