@@ -761,15 +761,17 @@ public class Panels {
           String style = ctrls[a].cid == 0 ? "disabled" : null;
           String id = Integer.toString(ctrls[a].id);
           String cid = Integer.toString(ctrls[a].cid);
+          String _name = ctrls[a].name;
           String ip = ctrls[a].ip;
           JFLog.log("ctrl:cid=" + cid + ":ip=" + ip);
           cells.add(createCell(0, a, 1, 1, "textfield", null, cid, "jfc_ctrls_cid_int_" + id, null, null, style));
-          cells.add(createCell(1, a, 3, 1, "textfield", null, ip, "jfc_ctrls_ip_str_" + id, null, null, style));
-          cells.add(createCell(4, a, 2, 1, "combobox", null, null, "jfc_ctrls_type_int_" + id, null, "jfc_ctrl_type", style));
-          cells.add(createCell(6, a, 2, 1, "combobox", null, null, "jfc_ctrls_speed_int_" + id, null, "jfc_ctrl_speed", style));
-          cells.add(createCell(9, a, 2, 1, "button", null, "Tags", null, "jfc_ctrl_tags", id, null));
+          cells.add(createCell(1, a, 3, 1, "textfield", null, _name, "jfc_ctrls_name_str_" + id, null, null, style));
+          cells.add(createCell(4, a, 3, 1, "textfield", null, ip, "jfc_ctrls_ip_str_" + id, null, null, style));
+          cells.add(createCell(7, a, 2, 1, "combobox", null, null, "jfc_ctrls_type_int_" + id, null, "jfc_ctrl_type", style));
+          cells.add(createCell(9, a, 2, 1, "combobox", null, null, "jfc_ctrls_speed_int_" + id, null, "jfc_ctrl_speed", style));
+          cells.add(createCell(12, a, 2, 1, "button", null, "Tags", null, "jfc_ctrl_tags", id, null));
           if (style == null) {
-            cells.add(createCell(12, a, 2, 1, "button", null, "Delete", null, "jfc_ctrl_delete", cid, null));
+            cells.add(createCell(15, a, 2, 1, "button", null, "Delete", null, "jfc_ctrl_delete", cid, null));
           }
         }
         break;

@@ -255,7 +255,7 @@ public class Database {
     list.save();
 
     //create local controller
-    addController(0, "127.0.0.1", 0, 0);
+    addController(0, "localhost", "127.0.0.1", 0, 0);
 
     //create logic blocks
     addLogic("xon", "bit");
@@ -435,12 +435,13 @@ public class Database {
     id = addPanel("jfc_controllers", false, true);
     celltable = addCellTable("jfc_controllers", id);
     celltable.add(new CellRow(id,2,1,1,1,"label","","ID"));
-    celltable.add(new CellRow(id,3,1,3,1,"label","","IP"));
-    celltable.add(new CellRow(id,6,1,2,1,"label","","Type"));
-    celltable.add(new CellRow(id,8,1,2,1,"label","","Speed"));
-    celltable.add(new CellRow(id,12,1,3,1,"button","","New").setFunc("jfc_ctrl_new"));
-    celltable.add(new CellRow(id,16,1,3,1,"button","","Save").setFunc("jfc_ctrl_save"));
-    celltable.add(new CellRow(id,20,1,2,1,"link","","Help").setArg("controllers"));
+    celltable.add(new CellRow(id,3,1,3,1,"label","","Name"));
+    celltable.add(new CellRow(id,6,1,3,1,"label","","IP"));
+    celltable.add(new CellRow(id,9,1,2,1,"label","","Type"));
+    celltable.add(new CellRow(id,11,1,2,1,"label","","Speed"));
+    celltable.add(new CellRow(id,15,1,3,1,"button","","New").setFunc("jfc_ctrl_new"));
+    celltable.add(new CellRow(id,19,1,3,1,"button","","Save").setFunc("jfc_ctrl_save"));
+    celltable.add(new CellRow(id,23,1,2,1,"link","","Help").setArg("controllers"));
     celltable.add(new CellRow(id,2,2,0,0,"table","jfc_ctrls",""));
     celltable.save();
 
@@ -861,9 +862,10 @@ public class Database {
     return lists.get(name);
   }
 
-  public static void addController(int cid, String ip, int type, int speed) {
+  public static void addController(int cid, String name, String ip, int type, int speed) {
     ControllerRow c = new ControllerRow();
     c.cid = cid;
+    c.name = name;
     c.ip = ip;
     c.type = type;
     c.speed = speed;
@@ -1856,6 +1858,17 @@ public class Database {
             table.save();
             return true;
           }
+          case "name": {
+            for(int a=0;a<cnt;a++) {
+              ControllerRow row = (ControllerRow)rows.get(a);
+              if (row.id == rowid) {
+                row.name = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
           case "ip": {
             for(int a=0;a<cnt;a++) {
               ControllerRow row = (ControllerRow)rows.get(a);
@@ -2304,6 +2317,15 @@ public class Database {
               ControllerRow row = (ControllerRow)rows.get(a);
               if (row.id == rowid) {
                 return Integer.toString(row.cid);
+              }
+            }
+            break;
+          }
+          case "name": {
+            for(int a=0;a<cnt;a++) {
+              ControllerRow row = (ControllerRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.name;
               }
             }
             break;

@@ -178,7 +178,7 @@ public class Events {
               a = -1;
             }
           }
-          Database.addController(cid, "", 0, 0);
+          Database.addController(cid, "", "", 0, 0);
           client.setPanel(Panels.getPanel("jfc_controllers", client));
         }
         break;

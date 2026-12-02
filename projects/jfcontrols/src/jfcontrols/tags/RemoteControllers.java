@@ -28,7 +28,7 @@ public class RemoteControllers {
     RemoteController ctrl = map.get(cid);
     if (ctrl == null) {
       ControllerRow cc = Database.getControllerById(cid);
-      ctrl = new RemoteController(cid, cc.type, cc.ip, cc.speed);
+      ctrl = new RemoteController(cid, cc.type, cc.name, cc.ip, cc.speed);
       map.put(cid, ctrl);
     }
     return ctrl;

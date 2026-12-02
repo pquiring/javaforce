@@ -20,9 +20,13 @@ public class RemoteController {
   private int controllerType;
   private String name;
 
-  public RemoteController(int cid, int type, String ip, int speed) {
+  public RemoteController(int cid, int type, String name, String ip, int speed) {
     this.cid = cid;
     this.controllerType = type;
+    if (name == null) {
+      name = "PLC_" + ip;
+    }
+    this.name = name;
     this.ip = ip;
     switch (speed) {
       case 1: delay = 1000; break;
@@ -42,8 +46,6 @@ public class RemoteController {
     }
     group = new TagGroup(plc_type, ip);
     group.start(delay);
-    //TODO : create unique user friendly name
-    name = "PLC_" + ip;
     OPCUAService.addPLC(name, group.getPLC());
   }
 
