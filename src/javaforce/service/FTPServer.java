@@ -78,7 +78,7 @@ public class FTPServer extends ConfigServlet {
       active = true;
       JFLog.append(JF.getLogPath() + "/jfftp.log", true);
       JFLog.setRetention(30);
-      JFLog.log("FTP : Starting service");
+      JFLog.log("FTP : Starting service/" + JF.getVersion());
       try {
         loadConfig();
         busServer = new JBusServer(serviceBus, new JBusMethods());

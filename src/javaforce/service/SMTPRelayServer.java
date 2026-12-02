@@ -65,7 +65,7 @@ public class SMTPRelayServer extends ConfigServlet {
     public void run() {
       JFLog.append(JF.getLogPath() + "/jfsmtprelay.log", true);
       JFLog.setRetention(30);
-      JFLog.log("SMTPRelay : Starting service");
+      JFLog.log("SMTPRelay : Starting service/" + JF.getVersion());
       try {
         loadConfig();
         busServer = new JBusServer(serviceBus, new JBusMethods());

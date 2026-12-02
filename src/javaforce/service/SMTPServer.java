@@ -107,7 +107,7 @@ public class SMTPServer extends ConfigServlet {
     public void run() {
       JFLog.append(JF.getLogPath() + "/jfsmtp.log", true);
       JFLog.setRetention(30);
-      JFLog.log("SMTP : Starting service");
+      JFLog.log("SMTP : Starting service/" + JF.getVersion());
       active = true;
       try {
         loadConfig();

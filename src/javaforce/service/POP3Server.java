@@ -99,7 +99,7 @@ public class POP3Server extends ConfigServlet {
       active = true;
       JFLog.append(JF.getLogPath() + "/jfpop3.log", true);
       JFLog.setRetention(30);
-      JFLog.log("POP3 : Starting service");
+      JFLog.log("POP3 : Starting service/" + JF.getVersion());
       try {
         loadConfig();
         busServer = new JBusServer(serviceBus, new JBusMethods());

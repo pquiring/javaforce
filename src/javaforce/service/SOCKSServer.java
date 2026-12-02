@@ -173,7 +173,7 @@ public class SOCKSServer extends ConfigServlet {
     public void run() {
       JFLog.append(JF.getLogPath() + "/jfsocks.log", true);
       JFLog.setRetention(30);
-      JFLog.log("SOCKS : Starting service");
+      JFLog.log("SOCKS : Starting service/" + JF.getVersion());
       active = true;
       try {
         loadConfig();

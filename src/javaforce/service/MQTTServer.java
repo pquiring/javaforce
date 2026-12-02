@@ -323,7 +323,7 @@ public class MQTTServer extends ConfigServlet {
       active = true;
       try {
         JFLog.append(getLogFile(), true);
-        JFLog.log("MQTT : Starting service");
+        JFLog.log("MQTT : Starting service/" + JF.getVersion());
         config = loadConfig();
         loadKeys();
         if (config.forward != null) {

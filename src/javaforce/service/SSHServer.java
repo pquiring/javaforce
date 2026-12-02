@@ -78,7 +78,7 @@ public class SSHServer extends ConfigServlet {
     public void run() {
       JFLog.append(JF.getLogPath() + "/jfssh.log", true);
       JFLog.setRetention(30);
-      JFLog.log("SSH : Starting service");
+      JFLog.log("SSH : Starting service/" + JF.getVersion());
 
       active = true;
       try {

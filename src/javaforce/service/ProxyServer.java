@@ -106,7 +106,7 @@ public class ProxyServer extends ConfigServlet {
     public void run() {
       JFLog.append(getLogFile(), true);
       JFLog.setRetention(30);
-      JFLog.log("Proxy : Starting service");
+      JFLog.log("Proxy : Starting service/" + JF.getVersion());
       Socket s;
       Session sess;
       loadConfig();

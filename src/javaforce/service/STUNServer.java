@@ -94,7 +94,8 @@ public class STUNServer extends ConfigServlet {
 
   private boolean doStart() {
     try {
-      JFLog.log("Starting STUN/TURN Service on ports 3478 and 3479");
+      JFLog.log("STUN/TURN : Starting Service/" + JF.getVersion());
+      JFLog.log("Listening on ports 3478 and 3479");
       ds = new DatagramSocket(3478);
       ds2 = new DatagramSocket(3479);
       new Worker().start();

@@ -109,7 +109,7 @@ public class DHCPServer extends ConfigServlet {
       active = true;
       JFLog.append(getLogFile(), true);
       JFLog.setRetention(30);
-      JFLog.log("DHCP : Starting service");
+      JFLog.log("DHCP : Starting service/" + JF.getVersion());
       try {
         loadConfig();
         busServer = new JBusServer(serviceBus, new JBusMethods());

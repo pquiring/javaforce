@@ -79,7 +79,7 @@ public class FileSyncServer {
       if (!embedded) {
         JFLog.append(JF.getLogPath() + "/jffilesync.log", true);
         JFLog.setRetention(30);
-        JFLog.log("FileSync : Starting service");
+        JFLog.log("FileSync : Starting service/" + JF.getVersion());
       }
       JFLog.log("FileSyncServer:CreateServerSocketSSL on port " + port);
       KeyMgmt keys = new KeyMgmt();
