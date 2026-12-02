@@ -5,7 +5,10 @@ jfControls is a Controls Automation System.
 
 It's like a software PLC/HMI with ladder logic and panels.
 
-Can communicate with other remote PLCs such as Siemens, Allen Bradley, Modbus and National Instruments.
+Can communicate with other remote PLCs such as Siemens, Allen Bradley and Modbus devices.
+
+Includes an OPC UA Server.
+  - tag form : [PLC_{ip}]tag_name
 
 WebSite : jfcontrols.sourceforge.net
 
