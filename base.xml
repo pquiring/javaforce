@@ -90,7 +90,9 @@
   </target>
 
   <condition property="uptodate.app.properties">
-    <uptodate srcfile="${app}.jar" targetfile="${build}/${app}.properties"/>
+    <uptodate targetfile="${build}/${app}.properties">
+      <srcfiles dir="." includes="${app}.jar"/>
+    </uptodate>
   </condition>
 
   <target name="depnatives" unless="uptodate.app.properties">
