@@ -229,7 +229,7 @@ public class TagsService extends Thread {
       if (tag == null) continue;
       if (tag.cid > 0) {
         if (tag.remoteTag == null) continue;
-        tag.updateValue(tag.remoteTag.getValue());
+        tag.updateValue(tag.remoteTag.getString());
       }
     }
     synchronized(lock_done_reads) {
@@ -245,7 +245,8 @@ public class TagsService extends Thread {
         if (tag.remoteTag == null) continue;
         if (tag.dirty) {
           JFLog.log("RemoteTag:c" + tag.cid + ":" + tag.name + ":setValue:" + tag.getValue());
-          tag.remoteTag.setValue(tag.getValue());
+          RemoteController ctrl = RemoteControllers.getController(tag.cid);
+          tag.remoteTag.setString(ctrl.getGroup().getPLC(), tag.getValue());
         }
       }
     }

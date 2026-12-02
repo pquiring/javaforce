@@ -59,6 +59,27 @@ public class PLCFactory {
     return driver.create();
   }
 
+  /** Creates a PLC instance registered to name and connect to host.
+   */
+  public static PLC create(String name, String host) {
+    if (name == null) return null;
+    PLCDriver driver = drivers.get(name);
+    if (driver == null) {
+      JFLog.log("PLCFactory:driver not registered:" + name);
+      return null;
+    }
+    PLC plc = driver.create();
+    if (plc == null) return null;
+    plc.connect(host);
+    return plc;
+  }
+
+  /** Creates a PLC instance registered to PLCID.name and connect to PLCID.host.
+   */
+  public static PLC create(PLCID plcid) {
+    return create(plcid.type, plcid.host);
+  }
+
   /** Returns connection/read timeout (ms) (default = 3000) */
   public static int getTimeout() {
     return timeout;

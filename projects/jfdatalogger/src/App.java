@@ -13,10 +13,6 @@ import javax.swing.table.*;
 import javaforce.*;
 import javaforce.awt.*;
 import javaforce.controls.*;
-import javaforce.controls.s7.*;
-import javaforce.controls.ab.*;
-import javaforce.controls.mod.*;
-import javaforce.controls.jfc.*;
 
 public class App extends javax.swing.JFrame {
 
@@ -519,7 +515,7 @@ public class App extends javax.swing.JFrame {
   // End of variables declaration//GEN-END:variables
 
   public static App app;
-  public static ArrayList<Tag> tags = new ArrayList<Tag>();
+  public static ArrayList<TagGroup> groups = new ArrayList<>();
   public static DefaultTableModel tableModel = new DefaultTableModel();
   public static DefaultListModel<String> listModel = new DefaultListModel<>();
   public static JFImage logImage = new JFImage(1, 510);
@@ -535,7 +531,8 @@ public class App extends javax.swing.JFrame {
   public static int duration = -1;  //seconds (1-60) (-1 = continuous)
   public static int speed = 2;  //index into delay array
   public static int samplesLeft;
-  public static Tag trigger = new Tag();
+  public static PLC triggerPLC;
+  public static Tag trigger;
   public static int triggerReset = 250;
   public static boolean SOCKSEnable = false;
   public static String SOCKSHost = "";
@@ -543,13 +540,13 @@ public class App extends javax.swing.JFrame {
   private int span;  //data not in use yet
 
   public void newProject() {
-    tags.clear();
+    groups.clear();
     listModel.clear();
     list.removeAll();
     clear();
     projectFile = null;
     dataFile = null;
-    trigger = new Tag();
+    trigger = new Tag(new PLCID());
     triggerReset = 250;
     SOCKSEnable = false;
     SOCKSHost = "";
@@ -585,13 +582,15 @@ public class App extends javax.swing.JFrame {
       String type = xmltag.getName();
       if (type.startsWith("tag")) type = "tag";
       switch (type) {
-        case "tag":
-          Tag tag = new Tag();
-          tag_load(tag, xmltag.content);
-          tags.add(tag);
+        case "tag": {
+          Tag tag = new Tag(new PLCID());
+          tag_load(tag, tag.plcid, xmltag.content);
+          TagGroup group = getGroup(tag.plcid);
+          group.addTag(tag);
           listModel.addElement(tag.toString());
           break;
-        case "config":
+        }
+        case "config": {
           int ccnt = xmltag.getChildCount();
           for(int b=0;b<ccnt;b++) {
             XML.XMLTag cfg = xmltag.getChildAt(b);
@@ -609,8 +608,8 @@ public class App extends javax.swing.JFrame {
                 if (speed > delays.length-1) speed = delays.length-1;
                 break;
               case "triggerTag":
-                trigger = new Tag();
-                tag_load(trigger, cdata);
+                trigger = new Tag(new PLCID());
+                tag_load(trigger, trigger.plcid, cdata);
                 break;
               case "triggerReset":
                 triggerReset = Integer.valueOf(cdata);
@@ -624,18 +623,49 @@ public class App extends javax.swing.JFrame {
             }
           }
           break;
+        }
       }
     }
   }
 
-  public void tag_load(Tag tag, String data) {
+  public static TagGroup getGroup(PLCID plc_type) {
+    for(TagGroup group : groups) {
+      if (group.getPLCType().equals(plc_type) && group.getHost().equals(plc_type.host)) {
+        return group;
+      }
+    }
+    TagGroup group = new TagGroup(plc_type.type, plc_type.host);
+    groups.add(group);
+    return group;
+  }
+
+  public static void addTag(Tag tag) {
+    getGroup(tag.getPLCID()).addTag(tag);
+  }
+
+  public static  void removeTag(Tag tag) {
+    getGroup(tag.getPLCID()).removeTag(tag);
+  }
+
+  public static Tag[] getTags() {
+    ArrayList<Tag> tags = new ArrayList<>();
+    for(TagGroup group : groups) {
+      Tag[] gts = group.getTags();
+      for(Tag tag : gts) {
+        tags.add(tag);
+      }
+    }
+    return tags.toArray(new Tag[0]);
+  }
+
+  public void tag_load(Tag tag, PLCID plc_type, String data) {
     String f[] = data.split("[|]");
-    tag.host = f[0];
+    plc_type.host = f[0];
     switch (f[1]) {
-      case "S7": tag.type = PLCFactory.PLC_S7; break;
-      case "AB": tag.type = PLCFactory.PLC_AB; break;
-      case "MB": tag.type = PLCFactory.PLC_MB; break;
-      case "JFC": tag.type = PLCFactory.PLC_JFC; break;
+      case "S7": plc_type.type = PLCFactory.PLC_S7; break;
+      case "AB": plc_type.type = PLCFactory.PLC_AB; break;
+      case "MB": plc_type.type = PLCFactory.PLC_MB; break;
+      case "JFC": plc_type.type = PLCFactory.PLC_JFC; break;
       default: JFLog.log("Unknown Tag Type:" + f[1]);
     }
     tag.tag = f[2];
@@ -670,7 +700,7 @@ public class App extends javax.swing.JFrame {
   }
 
   public String tag_save_short(Tag tag) {
-    String ctrl = tag.type;
+    String ctrl = tag.plcid.type;
     String size = "";
     switch (tag.size) {
       case TagType.bit: size = "bit"; break;
@@ -681,11 +711,11 @@ public class App extends javax.swing.JFrame {
       case TagType.float32: size = "float32"; break;
       case TagType.float64: size = "float64"; break;
     }
-    return tag.host + "|" + ctrl + "|" + tag.tag + "|" + size;
+    return tag.plcid.host + "|" + ctrl + "|" + tag.tag + "|" + size;
   }
 
   public String tag_save(Tag tag) {
-    String ctrl = tag.type;
+    String ctrl = tag.plcid.type;
     String size = "";
     switch (tag.size) {
       case TagType.bit: size = "bit"; break;
@@ -704,7 +734,7 @@ public class App extends javax.swing.JFrame {
       JFLog.log(e);
       desc = "";
     }
-    return tag.host + "|" + ctrl + "|" + tag.tag + "|" + size + "|" + tag.getmin() + "|" + tag.getmax() + "|" + Integer.toUnsignedString(tag.color, 16) + "|" + desc;
+    return tag.plcid.host + "|" + ctrl + "|" + tag.tag + "|" + size + "|" + tag.getmin() + "|" + tag.getmax() + "|" + Integer.toUnsignedString(tag.color, 16) + "|" + desc;
   }
 
   public void save_project() {
@@ -720,10 +750,13 @@ public class App extends javax.swing.JFrame {
     }
     XML xml = new XML();
     xml.setRoot("jfDataLogger", "", "");
-    int cnt = tags.size();
+    int cnt = groups.size();
     for(int a=0;a<cnt;a++) {
-      Tag tag = tags.get(a);
-      xml.addTag(xml.root, "tag", "", tag_save(tag));
+      TagGroup group = groups.get(a);
+      Tag[] tags = group.getTags();
+      for(Tag tag : tags) {
+        xml.addTag(xml.root, "tag", "", tag_save(tag));
+      }
     }
     XML.XMLTag config = xml.addTag(xml.root, "config", "", "");
     xml.addTag(config, "speed", "", Integer.toString(speed));
@@ -741,7 +774,7 @@ public class App extends javax.swing.JFrame {
       JFAWT.showError("Error", "No project loaded");
       return;
     }
-    if (tags.size() == 0) {
+    if (groups.size() == 0) {
       JFAWT.showError("Error", "No tags defined");
       return;
     }
@@ -757,19 +790,24 @@ public class App extends javax.swing.JFrame {
       Data data = Data.load(buf);
       fis.close();
       //validate tags
-      int tagCount = tags.size();
+      Tag[] tags = getTags();
+      int tagCount = tags.length;
       if (data.tagCount != tagCount) throw new Exception("wrong data file");
-      for(int a=0;a<tagCount;a++) {
-        String tag = tag_save_short(tags.get(a));
-        if (!tag.equals(data.tags[a])) throw new Exception("invalid tag");
+      int idx = 0;
+      for(Tag tag : tags) {
+        String _tag = tag_save_short(tag);
+        if (!_tag.equals(data.tags[idx])) throw new Exception("invalid tag");
+        idx++;
       }
       //load data
       int rowCount = data.rowCount;
       tableModel.setRowCount(0);
       tableModel.setColumnCount(0);
       tableModel.addColumn("timestamp");
-      for(int a=0;a<tagCount;a++) {
-        tableModel.addColumn(tags.get(a).toString());
+      for(TagGroup group : groups) {
+        for(Tag tag : group.getTags()) {
+          tableModel.addColumn(tag.toString());
+        }
       }
       for(int a=0;a<rowCount;a++) {
         tableModel.addRow(data.data[a]);
@@ -847,11 +885,12 @@ public class App extends javax.swing.JFrame {
     int tickCounter = 0;
     double sv = 0;
     double lsv = 0;
-    int tagCount = tags.size();
+    Tag[] tags = getTags();
+    int tagCount = tags.length;
     logImage.setSize(rows, 510);
     logImage.fill(0, 0, rows, 510, 0xffffffff);
     for(int tagIdx=0;tagIdx<tagCount;tagIdx++) {
-      Tag tag = tags.get(tagIdx);
+      Tag tag = tags[tagIdx];
       tickCounter = ticks[speed];
       lsv = 0;
       for(int x=0;x<rows;x++) {
@@ -888,7 +927,8 @@ public class App extends javax.swing.JFrame {
       JFAWT.showError("Error", "No project loaded");
       return;
     }
-    if (tags.size() == 0) {
+    Tag[] tags = getTags();
+    if (tags.length == 0) {
       JFAWT.showError("Error", "No tags defined");
       return;
     }
@@ -908,11 +948,11 @@ public class App extends javax.swing.JFrame {
     }
     //save header
     Data header = new Data();
-    int tagCount = tags.size();
+    int tagCount = tags.length;
     header.tagCount = tagCount;
     header.tags = new String[tagCount];
-    for(int a=0;a<tags.size();a++) {
-      header.tags[a] = tag_save_short(tags.get(a));
+    for(int a=0;a<tagCount;a++) {
+      header.tags[a] = tag_save_short(tags[a]);
     }
     int rows = tableModel.getRowCount();
     header.rowCount = rows;
@@ -941,7 +981,8 @@ public class App extends javax.swing.JFrame {
       JFAWT.showError("Error", "No project loaded");
       return;
     }
-    if (tags.size() == 0) {
+    Tag[] tags = getTags();
+    if (tags.length == 0) {
       JFAWT.showError("Error", "No tags defined");
       return;
     }
@@ -980,10 +1021,11 @@ public class App extends javax.swing.JFrame {
   public String getColNames() {
     StringBuilder sb = new StringBuilder();
     sb.append("timestamp,");
-    int cnt = tags.size();
+    Tag[] tags = getTags();
+    int cnt = tags.length;
     for(int a=0;a<cnt;a++) {
       if (a > 0) sb.append(",");
-      Tag tag = tags.get(a);
+      Tag tag = tags[a];
       sb.append(tag.toString());
     }
     sb.append("\r\n");
@@ -1020,9 +1062,9 @@ public class App extends javax.swing.JFrame {
     TagDialog dialog = new TagDialog(null, true);
     dialog.setVisible(true);
     if (dialog.accepted()) {
-      Tag tag = new Tag();
+      Tag tag = new Tag(new PLCID());
       dialog.save(tag);
-      tags.add(tag);
+      addTag(tag);
       listModel.addElement(tag.toString());
     }
     clear();
@@ -1031,21 +1073,23 @@ public class App extends javax.swing.JFrame {
   public void edit() {
     int idx = list.getSelectedIndex();
     if (idx == -1) return;
-    Tag tag = tags.get(idx);
+    Tag[] tags = getTags();
+    Tag tag = tags[idx];
     TagDialog dialog = new TagDialog(null, true);
     dialog.load(tag);
     dialog.setVisible(true);
     if (dialog.accepted()) {
       dialog.save(tag);
     }
-    listModel.setElementAt(tags.get(idx).toString(), idx);
+    listModel.setElementAt(tags[idx].toString(), idx);
     clear();
   }
 
   public void delete() {
     int idx = list.getSelectedIndex();
     if (idx == -1) return;
-    tags.remove(idx);
+    Tag[] tags = getTags();
+    removeTag(tags[idx]);
     listModel.remove(idx);
     clear();
   }
@@ -1062,7 +1106,8 @@ public class App extends javax.swing.JFrame {
 
   public void run() {
     if (worker == null) {
-      if (tags.size() == 0) {
+      Tag[] tags = getTags();
+      if (tags.length == 0) {
         JFAWT.showError("Error", "No tags defined");
         return;
       }
@@ -1174,41 +1219,30 @@ public class App extends javax.swing.JFrame {
       tableModel.addColumn("timestamp");
       active = true;
       System.gc();  //ensure all prev connections are closed
-      int cnt = tags.size();
+      if (SOCKSEnable) {
+        PLCFactory.setSOCKS(SOCKSHost);
+      } else {
+        PLCFactory.setSOCKS(null);
+      }
+      Tag[] tags = getTags();
+      int cnt = tags.length;
       triggerValid = trigger.isValid();
       if (triggerValid) {
-        if (SOCKSEnable) {
-          trigger.setSOCKS(SOCKSHost);
-        } else {
-          trigger.setSOCKS(null);
-        }
-        trigger.start();
-        trigger.connect();
+        triggerPLC = PLCFactory.create(trigger.getPLCID());
       }
-      //start tag timers
+      //set col names
       for(int a=0;a<cnt;a++) {
-        Tag tag = tags.get(a);
-        tag.delay = delay;
-        if (SOCKSEnable) {
-          tag.setSOCKS(SOCKSHost);
-        } else {
-          tag.setSOCKS(null);
-        }
-        tag.delay = delay;
-        Tag parent = null;
-        for(int b=0;b<a;b++) {
-          if (tags.get(b).host.equals(tag.host)) {
-            parent = tags.get(b);
-            break;
-          }
-        }
-        tag.start(parent);
+        Tag tag = tags[a];
         tableModel.addColumn(tag.toString());
+      }
+      //start groups
+      for(TagGroup group : groups) {
+        group.start(delay);
       }
       //send trigger
       if (triggerValid) {
         JFLog.log("TriggerSet:" + trigger.toString());
-        trigger.setValue("1");
+        trigger.setString(triggerPLC, "1");
       }
       //start timer
       timer = new java.util.Timer();
@@ -1218,7 +1252,7 @@ public class App extends javax.swing.JFrame {
         triggerTimer = new java.util.Timer();
         triggerTimer.schedule(new Task() {public void run() {
           JFLog.log("TriggerReset:" + trigger.toString());
-          trigger.setValue("0");
+          trigger.setString(triggerPLC, "0");
           triggerTimer = null;
         }}, triggerReset);
       }
@@ -1236,13 +1270,13 @@ public class App extends javax.swing.JFrame {
         try { logger.close(); } catch (Exception e) {}
         logger = null;
       }
-      int cnt = tags.size();
-      for(int a=0;a<cnt;a++) {
-        Tag tag = tags.get(a);
-        tag.stop();
+      //stop groups
+      for(TagGroup group : groups) {
+        group.stop();
       }
       if (triggerValid) {
-        trigger.disconnect();
+        triggerPLC.disconnect();
+        triggerPLC = null;
       }
       app.run.setText("Run");
       app.setState(false);
@@ -1258,7 +1292,8 @@ public class App extends javax.swing.JFrame {
     public void run() {
       try {
         if (samplesLeft == 0) return;
-        int cnt = tags.size();
+        Tag[] tags = getTags();
+        int cnt = tags.length;
         row = new String[cnt+1];
         if (start == -1) {
           start = System.nanoTime();
@@ -1269,8 +1304,8 @@ public class App extends javax.swing.JFrame {
         ln = now;
         idx = 1;
         for(int a=0;a<cnt;a++) {
-          Tag tag = tags.get(a);
-          String data = tag.getValue();
+          Tag tag = tags[a];
+          String data = tag.getString();
           if (data == null) {
             row[idx] = "error";
           } else {
@@ -1314,7 +1349,7 @@ public class App extends javax.swing.JFrame {
     }
     public double sv, lsv;
     public void getValues(Tag tag) {
-      String value = tag.getValue();
+      String value = tag.getString();
       if (value == null) value = "0";
       int iv;
       float fv;
@@ -1348,9 +1383,10 @@ public class App extends javax.swing.JFrame {
       int px[] = logImage.getPixels(1, 0, x2, 510);
       logImage.putPixels(px, 0, 0, x2, 510, 0);
       logImage.line(x2, 0, x2, 509, 0xffffff);
-      int cnt = tags.size();
+      Tag[] tags = getTags();
+      int cnt = tags.length;
       for(int a=0;a<cnt;a++) {
-        Tag tag = tags.get(a);
+        Tag tag = tags[a];
         getValues(tag);
         int y = 5 + 500 - (int)(sv * 5.0);
         if (y < 5) y = 5;

@@ -14,6 +14,7 @@ import javaforce.controls.*;
 
 public class JFCPLC implements PLC {
   private Socket socket;
+  private String host;
   private static Object connect_lock = new Object();
   private InputStream is;
   private OutputStream os;
@@ -23,6 +24,7 @@ public class JFCPLC implements PLC {
   public Exception lastException;
 
   public boolean connect(String host) {
+    this.host = host;
     try {
       PLCFactory.connect(host, 33100);
       os = socket.getOutputStream();
@@ -147,5 +149,13 @@ public class JFCPLC implements PLC {
 
   public Exception getException() {
     return lastException;
+  }
+
+  public String getType() {
+    return JFCDriver.name;
+  }
+
+  public String getHost() {
+    return host;
   }
 }

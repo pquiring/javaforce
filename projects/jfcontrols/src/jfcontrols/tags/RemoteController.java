@@ -13,7 +13,7 @@ import javaforce.controls.*;
 public class RemoteController {
   private int cid;
   private Object lock = new Object();
-  private Tag first;
+  private TagGroup group;
   private HashMap<String, TagBase> map = new HashMap<>();
   private int delay;
   private String ip;
@@ -29,16 +29,24 @@ public class RemoteController {
       case 2: delay = 100; break;
       case 3: delay = 10; break;
     }
+    String plc_type = null;
+    switch (controllerType) {
+      case 0: plc_type = PLCFactory.PLC_JFC; break;
+      case 1: plc_type = PLCFactory.PLC_S7; break;
+      case 2: plc_type = PLCFactory.PLC_AB; break;
+      case 3: plc_type = PLCFactory.PLC_MB; break;
+      case 4: plc_type = PLCFactory.PLC_OPCUA; break;
+      case 5: plc_type = PLCFactory.PLC_PLC4J; break;
+      default: JFLog.log("Error:Controller type unknown:" + controllerType);
+    }
+    group = new TagGroup(plc_type, ip);
+    group.start(speed);
   }
 
   public void cancel() {
     synchronized(lock) {
-      Tag[] tags = map.values().toArray(new Tag[0]);
-      for(int a=0;a<tags.length;a++) {
-        tags[a].stop();
-      }
+      group.stop();
       map.clear();
-      first = null;
     }
   }
 
@@ -55,8 +63,6 @@ public class RemoteController {
   public void addTag(TagBase tagBase) {
     Tag tag = new Tag();
     tagBase.remoteTag = tag;
-    tag.delay = delay;
-    tag.host = ip;
     switch (tagBase.type) {
       case TagType.bit: tag.size = TagType.bit; break;
       case TagType.int8: tag.size = TagType.int8; break;
@@ -68,23 +74,17 @@ public class RemoteController {
       default: JFLog.log("Error:TagType unknown:" + tagBase.type); return;
     }
     tag.tag = tagBase.name;
-    switch (controllerType) {
-      case 0: tag.type = PLCFactory.PLC_JFC; break;
-      case 1: tag.type = PLCFactory.PLC_S7; break;
-      case 2: tag.type = PLCFactory.PLC_AB; break;
-      case 3: tag.type = PLCFactory.PLC_MB; break;
-      case 4: tag.type = PLCFactory.PLC_OPCUA; break;
-      case 5: tag.type = PLCFactory.PLC_PLC4J; break;
-      default: JFLog.log("Error:Controller type unknown:" + controllerType);
-    }
     map.put(tagBase.name, tagBase);
     if (ip.length() == 0) return;
-    tag.start(first);
-    if (first == null) first = tag;
+    group.addTag(tag);
   }
 
   public void deleteTag(TagBase tag) {
     map.put(tag.name, null);
     //TODO : delete tag completely
+  }
+
+  public TagGroup getGroup() {
+    return group;
   }
 }

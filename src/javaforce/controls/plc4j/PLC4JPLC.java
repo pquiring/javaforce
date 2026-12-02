@@ -22,6 +22,7 @@ import org.apache.plc4x.java.api.value.*;
 public class PLC4JPLC implements PLC {
   private static Object connect_lock = new Object();
   private PlcConnection plcConn;
+  private String host;
   private boolean connected;
   private static boolean netty;
 
@@ -40,6 +41,7 @@ public class PLC4JPLC implements PLC {
   }
 
   public boolean connect(String host) {
+    this.host = host;
     try {
       plcConn = PlcDriverManager.getDefault().getConnectionFactory().getConnection(host);
       if (plcConn == null) throw new Exception("PlcDriverManager failed to connect");
@@ -148,5 +150,13 @@ public class PLC4JPLC implements PLC {
 
   public Exception getException() {
     return lastException;
+  }
+
+  public String getType() {
+    return PLC4JDriver.name;
+  }
+
+  public String getHost() {
+    return host;
   }
 }

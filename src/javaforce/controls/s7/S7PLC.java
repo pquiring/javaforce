@@ -14,6 +14,7 @@ import javaforce.controls.*;
 
 public class S7PLC implements PLC {
   private Socket socket;
+  private String host;
   private static Object connect_lock = new Object();
   private InputStream is;
   private OutputStream os;
@@ -23,6 +24,7 @@ public class S7PLC implements PLC {
   public Exception lastException;
 
   public boolean connect(String host) {
+    this.host = host;
     synchronized(connect_lock) {
       try {
         socket = PLCFactory.connect(host, 102);
@@ -298,5 +300,13 @@ public class S7PLC implements PLC {
 
   public Exception getException() {
     return lastException;
+  }
+
+  public String getType() {
+    return S7Driver.name;
+  }
+
+  public String getHost() {
+    return host;
   }
 }

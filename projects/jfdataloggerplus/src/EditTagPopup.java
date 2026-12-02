@@ -134,17 +134,17 @@ public class EditTagPopup extends PopupPanel {
   public ColorChooserPanel ccp;
 
   public void editTag(Tag intag) {
-    switch (intag.type) {
+    switch (intag.plcid.type) {
       case JFCDriver.name: type.setSelectedIndex(0); break;
       case S7Driver.name: type.setSelectedIndex(1); break;
       case ABDriver.name: type.setSelectedIndex(2); break;
       case ModbusDriver.name: type.setSelectedIndex(3); break;
     }
-    host.setText(intag.host);
+    host.setText(intag.plcid.host);
     tag.setText(intag.tag);
     size.setSelectedIndex(intag.size - 1);
     for(int a=0;a<delays.length;a++) {
-      if (delays[a] == intag.delay) {delay.setSelectedIndex(a); break;}
+//      if (delays[a] == intag.delay) {delay.setSelectedIndex(a); break;}
     }
     max.setText(Integer.toString(intag.max));
     min.setText(Integer.toString(intag.min));
@@ -181,12 +181,12 @@ public class EditTagPopup extends PopupPanel {
   public void saveTag(Tag outtag) {
     int ctype = type.getSelectedIndex();
     switch (ctype) {
-      case 0: outtag.type = PLCFactory.PLC_JFC; break;
-      case 1: outtag.type = PLCFactory.PLC_S7; break;
-      case 2: outtag.type = PLCFactory.PLC_AB; break;
-      case 3: outtag.type = PLCFactory.PLC_MB; break;
+      case 0: outtag.plcid.type = PLCFactory.PLC_JFC; break;
+      case 1: outtag.plcid.type = PLCFactory.PLC_S7; break;
+      case 2: outtag.plcid.type = PLCFactory.PLC_AB; break;
+      case 3: outtag.plcid.type = PLCFactory.PLC_MB; break;
     }
-    outtag.host = host.getText();
+    outtag.plcid.host = host.getText();
     outtag.tag = tag.getText();
     int ttype = size.getSelectedIndex();
     switch (ttype) {
@@ -197,7 +197,7 @@ public class EditTagPopup extends PopupPanel {
       case 4: outtag.size = TagType.float32; break;
       case 5: outtag.size = TagType.float64; break;
     }
-    outtag.delay = delays[delay.getSelectedIndex()];
+//    outtag.delay = delays[delay.getSelectedIndex()];
     if (outtag.isFloat()) {
       outtag.fmax = Float.valueOf(max.getText());
       outtag.fmin = Float.valueOf(min.getText());

@@ -282,13 +282,13 @@ public class TagDialog extends javax.swing.JDialog {
   private int clr;
 
   public void load(Tag in) {
-    switch (in.type) {
+    switch (in.plcid.type) {
       case S7Driver.name: type.setSelectedIndex(0); break;
       case ABDriver.name: type.setSelectedIndex(1); break;
       case ModbusDriver.name: type.setSelectedIndex(2); break;
       case JFCDriver.name: type.setSelectedIndex(3); break;
     }
-    host.setText(in.host);
+    host.setText(in.plcid.host);
     tag.setText(in.tag);
     boolean isFloat = false;
     switch (in.size) {
@@ -326,12 +326,12 @@ public class TagDialog extends javax.swing.JDialog {
   public boolean save(Tag out) {
     try {
       switch (type.getSelectedIndex()) {
-        case 0: out.type = PLCFactory.PLC_S7; break;
-        case 1: out.type = PLCFactory.PLC_AB; break;
-        case 2: out.type = PLCFactory.PLC_MB; break;
-        case 3: out.type = PLCFactory.PLC_JFC; break;
+        case 0: out.plcid.type = PLCFactory.PLC_S7; break;
+        case 1: out.plcid.type = PLCFactory.PLC_AB; break;
+        case 2: out.plcid.type = PLCFactory.PLC_MB; break;
+        case 3: out.plcid.type = PLCFactory.PLC_JFC; break;
       }
-      out.host = host.getText();
+      out.plcid.host = host.getText();
       out.tag = tag.getText();
       boolean isFloat = false;
       switch (size.getSelectedIndex()) {

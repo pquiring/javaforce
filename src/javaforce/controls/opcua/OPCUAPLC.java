@@ -814,4 +814,12 @@ public class OPCUAPLC extends OPCUA implements PLC {
     //}
     if (validate && packet.available() != 0) throw new Exception("Packet validation failed");
   }
+
+  public String getType() {
+    return OPCUADriver.name;
+  }
+
+  public String getHost() {
+    return host;
+  }
 }

@@ -4,113 +4,81 @@ import java.util.*;
 
 import javaforce.*;
 
-/** Monitors a PLC Tag.
- *
- * Auto-reconnects when disconnects.
+/** PLC Tag.
  *
  * @author pquiring
  */
 
 public class Tag {
-  /** Host (usually IP Address) */
-  public String host;
-  /** Type of host (S7, AB, MB, NI, MIC) See ControllerType */
-  public String type;
   /** Tag name. */
   public String tag;
-  /** Size of tag. See TagType */
+  /** Size of tag. See TagType. */
   public int size;
-  /** Color of tag (for reporting) */
+  /** PLCID tag belongs to (optional). */
+  public PLCID plcid;
+  /** Color of tag (for reporting). */
   public int color;
-  /** int min/max values (for reporting) */
+  /** int min/max values (for reporting). */
   public int min, max;
-  /** float min/max values (for reporting) */
+  /** float min/max values (for reporting). */
   public float fmin, fmax;
-  /** Speed to poll data (delay = ms delay between polls) (min = 25ms) */
-  public int delay;
-  /** User defined description */
+  /** User defined description. */
   public String desc;
 
-  private byte[] pending;
-  private Object pendingLock = new Object();
+  public Tag() {}
+  public Tag(PLCID plcid) {
+    this.plcid = plcid;
+  }
+  public Tag(PLCID plcid, String tag, int size) {
+    this.plcid = plcid;
+    this.tag = tag;
+    this.size = size;
+  }
+
+  /** Tag value. */
+  private byte[] value = new byte[0];
+  private TagListener listener;
+  private HashMap<String, Object> user = new HashMap<String, Object>();
 
   /** Get user data. */
   public Object getData(String key) {
     return user.get(key);
   }
+
   /** Set user data. */
   public void setData(String key, Object value) {
     user.put(key, value);
   }
-  /** Set host,type,tag,size,delay(ms). */
-  public void setTag(String host, String type, String tag, int size, int delay) {
-    this.host = host;
-    this.type = type;
+
+  /** Set tag name and size. */
+  public void setTag(String tag, int size) {
     this.tag = tag;
     this.size = size;
-    this.delay = delay;
+  }
+
+  /** Set tag name and size. */
+  public void setTag(PLCID plcid, String tag, int size) {
+    this.plcid = plcid;
+    this.tag = tag;
+    this.size = size;
+  }
+
+  public PLCID getPLCID() {
+    return plcid;
+  }
+
+  public void setPLCID(PLCID plcid) {
+    this.plcid = plcid;
   }
 
   public boolean isValid() {
     if (size == TagType.unknown) return false;
-    if (type == null) return false;
-    if (host == null || host.length() == 0) return false;
-    if (host.equalsIgnoreCase("null")) return false;
     return true;
   }
-
-  private PLC plc;
-  private String socks;
-  private Timer timer;
-  private Reader reader;
-  private TagListener listener;
-  private HashMap<String, Object> user = new HashMap<String, Object>();
-  private Tag parent;
-  private int childIdx;
-  private Object lock = new Object();
-  private ArrayList<Tag> children = new ArrayList<Tag>();
-  private byte[][] childData;
-  private ArrayList<Tag> queue = new ArrayList<Tag>();
-  private boolean multiRead = true;
 
   /** Returns true if data type is float32 or float64 */
   public boolean isFloat() {
     return size == TagType.float32 || size == TagType.float64;
-  }
-
-  /** Returns true if controller is Big Endian byte order. */
-  public boolean isBE() {
-    if (parent != null) {
-      return parent.plc.isBE();
-    }
-    return plc.isBE();
-  }
-
-  /** Returns true is controller is Little Endian byte order. */
-  public boolean isLE() {
-    if (parent != null) {
-      return parent.plc.isLE();
-    }
-    return plc.isLE();
-  }
-
-  /** Enables reading multiple tags in one request (currently only S7 supported) */
-  public void setMultiRead(boolean state) {
-    if (!type.equals("s7")) return;
-    if (true) return;  //TODO!!!
-    multiRead = state;
-  }
-
-  /** Adds a child tag and returns index. */
-  public int addChild(Tag child) {
-    children.add(child);
-    return children.size() - 1;
-  }
-
-  private void queue(Tag tag) {
-    synchronized(queue) {
-      queue.add(tag);
-    }
   }
 
   /** Returns # of bytes tag uses. */
@@ -131,28 +99,8 @@ public class Tag {
     return 0;
   }
 
-  public String getURL() {
-    return type + ":" + host;
-  }
-
-  public PLC getPLC() {
-    if (parent != null) {
-      return parent.plc;
-    } else {
-      return plc;
-    }
-  }
-
   public void setListener(TagListener listener) {
     this.listener = listener;
-  }
-
-  public String toString() {
-    if (!isValid()) return "not set";
-    if (desc != null && desc.length() > 0) {
-      return tag + " - " + desc;
-    }
-    return tag;
   }
 
   public String getmin() {
@@ -171,248 +119,78 @@ public class Tag {
     }
   }
 
-  private boolean startTimer() {
-    if (parent == null) {
-      childData = null;
-      if (socks != null) {
-        PLCFactory.setSOCKS(socks);
-      }
-    } else {
-      plc = null;
-    }
-    timer = new Timer();
-    reader = new Reader();
-    reader.tag = this;
-    if (delay < 25) delay = 25;
-    timer.scheduleAtFixedRate(reader, delay, delay);
-    return true;
-  }
-
-  /** Start reading tag at interval (delay). */
-  public boolean start() {
-    parent = null;
-    return startTimer();
-  }
-
-  /** Start reading tag at interval (delay) using another Tags connection. */
-  public boolean start(Tag parent) {
-    this.parent = parent;
-    if (parent != null) {
-      if (parent.type != type) return false;
-      childIdx = parent.addChild(this);
-    }
-    return startTimer();
-  }
-
-  /** Stop monitoring tag value. */
-  public void stop() {
-    if (timer != null) {
-      timer.cancel();
-      timer = null;
-    }
-    if (reader != null) {
-      reader = null;
-    }
-    disconnect();
-  }
-
-  public void setSOCKS(String socksHost) {
-    socks = socksHost;
-  }
-
-  public boolean connect() {
-    if (parent != null) return false;  //wait for parent to connect
-    plc = PLCFactory.create(type);
-    if (plc.connect(host)) return true;
-    return false;
-  }
-
-  public void disconnect() {
-    if (parent != null) {
-      parent = null;
-      return;
-    }
-    if (plc != null) {
-      plc.disconnect();
-      plc = null;
-    }
-    children.clear();
-  }
-
-  private String value = "0";
-
-  /** Returns current value (only valid if start() has been called). */
-  public String getValue() {
+  /** Returns last value read(). */
+  public byte[] getValue() {
     return value;
   }
 
-  /** Queues pending data to be written on next cycle. (only valid if start() has been called). */
-  public void setValue(String value) {
-    byte[] data = null;
-    if (isBE()) {
-      switch (size) {
-        case TagType.bit: data = new byte[] {(byte)(value.equals("0") ? 0 : 1)}; break;
-        case TagType.int8: data = new byte[] {Byte.valueOf(value)}; break;
-        case TagType.int16: data = new byte[2]; BE.setuint16(data, 0, Short.valueOf(value)); break;
-        case TagType.int32: data = new byte[4]; BE.setuint32(data, 0, Integer.valueOf(value)); break;
-        case TagType.int64: data = new byte[8]; BE.setuint64(data, 0, Long.valueOf(value)); break;
-        case TagType.uint8: data = new byte[] {Byte.valueOf(value)}; break;
-        case TagType.uint16: data = new byte[2]; BE.setuint16(data, 0, Short.valueOf(value)); break;
-        case TagType.uint32: data = new byte[4]; BE.setuint32(data, 0, Integer.valueOf(value)); break;
-        case TagType.uint64: data = new byte[8]; BE.setuint64(data, 0, Long.valueOf(value)); break;
-        case TagType.float32: data = new byte[4]; BE.setuint32(data, 0, Float.floatToIntBits(Float.valueOf(value))); break;
-        case TagType.float64: data = new byte[4]; BE.setuint64(data, 0, Double.doubleToLongBits(Double.valueOf(value))); break;
-      }
-    } else {
-      switch (size) {
-        case TagType.bit: data = new byte[] {(byte)(value.equals("0") ? 0 : 1)}; break;
-        case TagType.int8: data = new byte[] {Byte.valueOf(value)}; break;
-        case TagType.int16: data = new byte[2]; LE.setuint16(data, 0, Short.valueOf(value)); break;
-        case TagType.int32: data = new byte[4]; LE.setuint32(data, 0, Integer.valueOf(value)); break;
-        case TagType.int64: data = new byte[8]; LE.setuint64(data, 0, Long.valueOf(value)); break;
-        case TagType.uint8: data = new byte[] {Byte.valueOf(value)}; break;
-        case TagType.uint16: data = new byte[2]; LE.setuint16(data, 0, Short.valueOf(value)); break;
-        case TagType.uint32: data = new byte[4]; LE.setuint32(data, 0, Integer.valueOf(value)); break;
-        case TagType.uint64: data = new byte[8]; LE.setuint64(data, 0, Long.valueOf(value)); break;
-        case TagType.float32: data = new byte[4]; LE.setuint32(data, 0, Float.floatToIntBits(Float.valueOf(value))); break;
-        case TagType.float64: data = new byte[4]; LE.setuint64(data, 0, Double.doubleToLongBits(Double.valueOf(value))); break;
-      }
+  /** Return value as String. */
+  public String getString() {
+    if (value == null) return null;
+    switch (size) {
+      case TagType.bit: return value[0] != 0 ? "true" : "false";
+      case TagType.uint8:
+      case TagType.int8:
+      case TagType.uint16:
+      case TagType.int16:
+      case TagType.uint32:
+      case TagType.int32: return Integer.toString(LE.getuint32(value, 0));
+      case TagType.uint64:
+      case TagType.int64: return Long.toString(LE.getuint64(value, 0));
+      case TagType.float32: return Float.toString(LE.getfloat(value, 0));
+      case TagType.float64: return Double.toString(LE.getdouble(value, 0));
     }
-    synchronized(pendingLock) {
-      pending = data;
+    return null;
+  }
+
+  /** Set value from String. */
+  public boolean setString(PLC plc, String new_string) {
+    int length = getSize();
+    byte[] new_value = new byte[length];
+    switch (size) {
+      case TagType.bit: value[0] = (byte)(new_string.equals("true") ? 1 : 0);
+      case TagType.uint8:
+      case TagType.int8: LE.setuint8(value, 0, Integer.valueOf(new_string));
+      case TagType.uint16:
+      case TagType.int16: LE.setuint16(value, 0, Integer.valueOf(new_string));
+      case TagType.uint32:
+      case TagType.int32: LE.setuint32(value, 0, Integer.valueOf(new_string));
+      case TagType.uint64:
+      case TagType.int64: LE.setuint64(value, 0, Long.valueOf(new_string));
+      case TagType.float32: LE.setfloat(value, 0, Float.valueOf(new_string));
+      case TagType.float64: LE.setdouble(value, 0, Double.valueOf(new_string));
     }
-  }
-
-  /** Returns current value as int (only valid if start() has been called). */
-  public int intValue() {
-    return Integer.valueOf(value);
-  }
-
-  /** Returns current value as float (only valid if start() has been called). */
-  public float floatValue() {
-    return Float.valueOf(value);
-  }
-
-  /** Returns current value as double (float64) (only valid if start() has been called). */
-  public double doubleValue() {
-    return Double.valueOf(value);
-  }
-
-  /** Reads value directly. */
-  public byte[] read() {
-    if (parent != null) {
-      if (parent.plc == null) return null;
-      if (multiRead) {
-        return parent.read(childIdx);
-      } else {
-        //queue read with parent to prevent some threads from starving
-        synchronized(lock) {
-          parent.queue(this);
-          try {lock.wait();} catch (Exception e) {}
-          return parent.plc.readTag(tag);
-        }
-      }
-    } else {
-      if (multiRead && type.equals("s7") && children.size() > 0) {
-        int cnt = children.size();
-        String[] tags = new String[cnt+1];
-        tags[cnt] = tag;
-        for(int a=0;a<cnt;a++) {
-          tags[a] = children.get(a).tag;
-        }
-        childData = plc.readTags(tags);
-        if (childData == null) return null;
-        return childData[cnt];
-      } else {
-        //allow queued children to proceed
-        synchronized(queue) {
-          while (queue.size() > 0) {
-            Tag child = queue.remove(0);
-            synchronized(child.lock) {
-              child.lock.notify();
-            }
-          }
-        }
-        return plc.readTag(tag);
-      }
+    if (plc.isBE() && length > 1) {
+      new_value = swap_byte_order(new_value);
     }
+    return write(plc, new_value);
   }
 
-  /** Writes data to tag. */
-  public void write(byte[] data) {
-    if (parent != null) {
-      if (parent.plc == null) return;
-      parent.plc.writeTag(tag, data);
-    } else {
-      plc.writeTag(tag, data);
+  private byte[] swap_byte_order(byte[] in) {
+    int length = in.length;
+    byte[] swap = new byte[length];
+    for(int b=0;b<length;b++) {
+      swap[b] = value[length - b - 1];
     }
+    return swap;
   }
 
-  private byte[] read(int idx) {
-    if (childData == null || idx >= childData.length) return null;
-    return childData[idx];
-  }
-
-  private static class Reader extends TimerTask {
-    public Tag tag;
-    public byte[] data;
-    public void run() {
-      try {
-        String lastValue = tag.value;
-        if (tag.parent == null) {
-          if (!tag.plc.isConnected()) {
-            if (!tag.connect()) {
-              return;
-            }
-          }
-        }
-        data = tag.read();
-        if (data == null) {
-          //JFLog.log("Error:TagRead:data==null:host=" + tag.host + ":tag=" + tag.tag);
-          return;
-        }
-        if (tag.isBE()) {
-          switch (tag.size) {
-            case TagType.bit: tag.value = data[0] == 0 ? "0" : "1"; break;
-            case TagType.int8: tag.value = Byte.toString(data[0]); break;
-            case TagType.int16: tag.value = Short.toString((short)BE.getuint16(data, 0)); break;
-            case TagType.int32: tag.value = Integer.toString(BE.getuint32(data, 0)); break;
-            case TagType.int64: tag.value = Long.toString(BE.getuint64(data, 0)); break;
-            case TagType.uint8: tag.value = Integer.toUnsignedString(data[0] & 0xff); break;
-            case TagType.uint16: tag.value = Integer.toUnsignedString(BE.getuint16(data, 0) & 0xffff); break;
-            case TagType.uint32: tag.value = Integer.toUnsignedString(BE.getuint32(data, 0)); break;
-            case TagType.uint64: tag.value = Long.toUnsignedString(BE.getuint64(data, 0)); break;
-            case TagType.float32: tag.value = Float.toString(Float.intBitsToFloat(BE.getuint32(data, 0))); break;
-            case TagType.float64: tag.value = Double.toString(Double.longBitsToDouble(BE.getuint64(data, 0))); break;
-          }
-        } else {
-          switch (tag.size) {
-            case TagType.bit: tag.value = data[0] == 0 ? "0" : "1"; break;
-            case TagType.int8: tag.value = Byte.toString(data[0]); break;
-            case TagType.int16: tag.value = Short.toString((short)LE.getuint16(data, 0)); break;
-            case TagType.int32: tag.value = Integer.toString(LE.getuint32(data, 0)); break;
-            case TagType.int64: tag.value = Long.toString(LE.getuint64(data, 0)); break;
-            case TagType.uint8: tag.value = Integer.toUnsignedString(data[0] & 0xff); break;
-            case TagType.uint16: tag.value = Integer.toUnsignedString(LE.getuint16(data, 0) & 0xffff); break;
-            case TagType.uint32: tag.value = Integer.toUnsignedString(LE.getuint32(data, 0)); break;
-            case TagType.uint64: tag.value = Long.toUnsignedString(LE.getuint64(data, 0)); break;
-            case TagType.float32: tag.value = Float.toString(Float.intBitsToFloat(LE.getuint32(data, 0))); break;
-            case TagType.float64: tag.value = Double.toString(Double.longBitsToDouble(LE.getuint64(data, 0))); break;
-          }
-        }
-        synchronized(tag.pendingLock) {
-          if (tag.pending != null) {
-            tag.write(tag.pending);
-            tag.pending = null;
-          }
-        }
-        if (tag.listener == null) return;
-        if (lastValue == null || !tag.value.equals(lastValue)) {
-          tag.listener.tagChanged(tag, tag.value);
-        }
-      } catch (Exception e) {
-        JFLog.log(e);
-      }
+  /** Reads value from PLC. */
+  public byte[] read(PLC plc) {
+    value = plc.readTag(tag);
+    if (value == null) return null;
+    if (plc.isBE() && getSize() > 1) {
+      value = swap_byte_order(value);
     }
+    return value;
+  }
+
+  /** Writes value to PLC. */
+  public boolean write(PLC plc, byte[] value) {
+    return plc.writeTag(tag, value);
+  }
+
+  public String toString() {
+    return tag;
   }
 }

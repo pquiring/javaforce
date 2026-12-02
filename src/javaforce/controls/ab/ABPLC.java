@@ -15,6 +15,7 @@ import javaforce.controls.*;
 
 public class ABPLC implements PLC {
   private Socket socket;
+  private String host;
   private static Object connect_lock = new Object();
   private InputStream is;
   private OutputStream os;
@@ -25,35 +26,36 @@ public class ABPLC implements PLC {
   public Exception lastException;
 
   public boolean connect(String host) {
-      ab_context = new ENIPContext();
-      try {
-        socket = PLCFactory.connect(host, 44818);
-        os = socket.getOutputStream();
-        is = socket.getInputStream();
+    this.host = host;
+    ab_context = new ENIPContext();
+    try {
+      socket = PLCFactory.connect(host, 44818);
+      os = socket.getOutputStream();
+      is = socket.getInputStream();
 
-        //connect1
-        {
-          byte[] packet = ABPacket.makeConnectPacket(ab_context);
-          os.write(packet);
+      //connect1
+      {
+        byte[] packet = ABPacket.makeConnectPacket(ab_context);
+        os.write(packet);
 
-          byte[] reply = new byte[1500];
-          int replySize = 0;
-          do {
-            int read = is.read(reply, replySize, 1500 - replySize);
-            if (read == -1) throw new Exception("bad read");
-            replySize += read;
-          } while (!ABPacket.isPacketComplete(Arrays.copyOf(reply, replySize)));
-          ENIP ip = new ENIP();
-          ip.read(new Packet(reply, Endian.L));
-          ab_context.session = ip.session;
-        }
-
-      } catch (Exception e) {
-        JFLog.log(e);
-        return false;
+        byte[] reply = new byte[1500];
+        int replySize = 0;
+        do {
+          int read = is.read(reply, replySize, 1500 - replySize);
+          if (read == -1) throw new Exception("bad read");
+          replySize += read;
+        } while (!ABPacket.isPacketComplete(Arrays.copyOf(reply, replySize)));
+        ENIP ip = new ENIP();
+        ip.read(new Packet(reply, Endian.L));
+        ab_context.session = ip.session;
       }
-      connected = true;
-      return true;
+
+    } catch (Exception e) {
+      JFLog.log(e);
+      return false;
+    }
+    connected = true;
+    return true;
   }
 
   public boolean disconnect() {
@@ -189,5 +191,13 @@ public class ABPLC implements PLC {
 
   public Exception getException() {
     return lastException;
+  }
+
+  public String getType() {
+    return ABDriver.name;
+  }
+
+  public String getHost() {
+    return host;
   }
 }

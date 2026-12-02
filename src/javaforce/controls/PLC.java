@@ -18,6 +18,14 @@ public interface PLC {
   public boolean login(String user, String pass);
   /** Returns true if device is connected. */
   public boolean isConnected();
+  /** Returns PLC registration type. */
+  public String getType();
+  /** Returns PLC host (if connected). */
+  public String getHost();
+  /** Returns PLCID that identifies this PLC. */
+  default public PLCID getID() {
+    return new PLCID(getType(), getHost());
+  }
   /** Returns true if device uses Big Endian byte order. */
   public boolean isBE();
   /** Returns true if device uses Little Endian byte order. */

@@ -12,7 +12,7 @@ import javaforce.controls.*;
 import javaforce.*;
 
 public class Service {
-  private static ArrayList<Tag> tags = new ArrayList<Tag>();
+  private static ArrayList<TagGroup> groups = new ArrayList<>();
   private static Object tagsLock = new Object();
 
   public static String dataPath;
@@ -20,48 +20,67 @@ public class Service {
   public static String logsPath;
   public static String derbyURI;
 
+  public static int delay = 250;
+
   private static TagListener listener = new TagListener() {
     public void tagChanged(Tag tag, String value) {
       logChange(tag, value);
     }
   };
 
-  public static Tag[] getTags() {
-    synchronized (tagsLock) {
-      return tags.toArray(new Tag[tags.size()]);
+  public static TagGroup getGroup(PLCID plc_type) {
+    for(TagGroup group : groups) {
+      if (group.getPLCType().equals(plc_type) && group.getHost().equals(plc_type.host)) {
+        return group;
+      }
     }
+    TagGroup group = new TagGroup(plc_type.type, plc_type.host);
+    groups.add(group);
+    return group;
   }
+
+  public static Tag[] getTags() {
+    ArrayList<Tag> tags = new ArrayList<>();
+    for(TagGroup group : groups) {
+      Tag[] gts = group.getTags();
+      for(Tag tag : gts) {
+        tags.add(tag);
+      }
+    }
+    return tags.toArray(new Tag[0]);
+  }
+
   public static void addTag(Tag tag) {
     tag.setListener(listener);
+    getGroup(tag.getPLCID()).addTag(tag);
     synchronized (tagsLock) {
-      tags.add(tag);
       SQL sql = new SQL();
       sql.connect(derbyURI);
-      String query = String.format("insert into tags (host,type,tag,size,color,minvalue,maxvalue,delay) values ('%s','%s','%s','%s',%d,'%s','%s',%d)", tag.host, tag.type, tag.tag, tag.size, tag.color, tag.getmin(), tag.getmax(), tag.delay);
+      String query = String.format("insert into tags (host,type,tag,size,color,minvalue,maxvalue,delay) values ('%s','%s','%s','%s',%d,'%s','%s',%d)", tag.plcid.host, tag.plcid.type, tag.tag, tag.size, tag.color, tag.getmin(), tag.getmax(), delay);
       sql.execute(query);
       if (sql.lastException != null) {
         JFLog.log("query=" + query);
         JFLog.log(sql.lastException);
       }
-      query = String.format("select id from tags where host='%s' and tag='%s'", tag.host, tag.tag);
+      query = String.format("select id from tags where host='%s' and tag='%s'", tag.plcid.host, tag.tag);
       String id = sql.select1value(query);
       tag.setData("id", JF.atoi(id));
       sql.close();
       restart(false);
     }
   }
+
   public static boolean exists(String host, String tag) {
     Tag[] list = getTags();
     for(int a=0;a<list.length;a++) {
       Tag t = list[a];
-      if (t.host.equals(host) && t.tag.equals(tag)) return true;
+      if (t.plcid.host.equals(host) && t.tag.equals(tag)) return true;
     }
     return false;
   }
   public static void removeTag(Tag tag) {
+    getGroup(tag.getPLCID()).removeTag(tag);
     synchronized (tagsLock) {
-      tag.stop();
-      tags.remove(tag);
       SQL sql = new SQL();
       sql.connect(derbyURI);
       String query = String.format("delete from tags where id=%d", tag.getData("id"));
@@ -75,22 +94,16 @@ public class Service {
   public static void restart(boolean first) {
     synchronized(tagsLock) {
       Tag tags[] = getTags();
-      //stop all tags
       if (!first) JFLog.log("Stopping " + tags.length + " tags");
-      for(int a=0;a<tags.length;a++) {
-        tags[a].stop();
+      //stop all groups
+      for(TagGroup group : groups) {
+        group.stop();
       }
       //start all tags
       JFLog.log("Starting " + tags.length + " tags");
-      for(int a=0;a<tags.length;a++) {
-        Tag parent = null;
-        for(int b=0;b<a;b++) {
-          if (tags[a].host.equals(tags[b].host)) {
-            parent = tags[b];
-            break;
-          }
-        }
-        tags[a].start(parent);
+      //start groups
+      for(TagGroup group : groups) {
+        group.start(delay);
       }
     }
   }
@@ -175,12 +188,12 @@ public class Service {
     if (query == null) return;
     JFLog.log("Loaded " + query.length + " tags");
     for(int a=0;a<query.length;a++) {
-      Tag tag = new Tag();
-      tags.add(tag);
+      Tag tag = new Tag(new PLCID());
+      getGroup(tag.getPLCID()).addTag(tag);
       tag.setListener(listener);
       tag.setData("id", query[a][0]);
-      tag.host = query[a][1];
-      tag.type = query[a][2];
+      tag.plcid.host = query[a][1];
+      tag.plcid.type = query[a][2];
       tag.tag = query[a][3];
       switch (query[a][4]) {
         case "bit": tag.size = TagType.bit; break;
@@ -198,17 +211,16 @@ public class Service {
         tag.min = JF.atoi(query[a][6]);
         tag.max = JF.atoi(query[a][7]);
       }
-      tag.delay = JF.atoi(query[a][8]);
+      delay = JF.atoi(query[a][8]);
     }
     restart(true);
   }
   public static void stop() {
     synchronized (tagsLock) {
-      Tag list[] = getTags();
-      for(int a=0;a<list.length;a++) {
-        list[a].stop();
+      for(TagGroup group : groups) {
+        group.stop();
       }
-      tags.clear();
+      groups.clear();
     }
   }
 }

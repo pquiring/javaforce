@@ -14,6 +14,7 @@ import javaforce.controls.*;
 
 public class ModbusPLC implements PLC {
   private Socket socket;
+  private String host;
   private static Object connect_lock = new Object();
   private InputStream is;
   private OutputStream os;
@@ -23,6 +24,7 @@ public class ModbusPLC implements PLC {
   public Exception lastException;
 
   public boolean connect(String host) {
+    this.host = host;
     try {
       socket = PLCFactory.connect(host, 502);
       os = socket.getOutputStream();
@@ -130,5 +132,13 @@ public class ModbusPLC implements PLC {
 
   public Exception getException() {
     return lastException;
+  }
+
+  public String getType() {
+    return ModbusDriver.name;
+  }
+
+  public String getHost() {
+    return host;
   }
 }
