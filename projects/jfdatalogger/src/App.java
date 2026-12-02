@@ -584,10 +584,11 @@ public class App extends javax.swing.JFrame {
       switch (type) {
         case "tag": {
           Tag tag = new Tag(new PLCID());
-          tag_load(tag, tag.plcid, xmltag.content);
-          TagGroup group = getGroup(tag.plcid);
-          group.addTag(tag);
-          listModel.addElement(tag.toString());
+          if (tag_load(tag, tag.plcid, xmltag.content)) {
+            TagGroup group = getGroup(tag.plcid);
+            group.addTag(tag);
+            listModel.addElement(tag.toString());
+          }
           break;
         }
         case "config": {
@@ -658,7 +659,7 @@ public class App extends javax.swing.JFrame {
     return tags.toArray(new Tag[0]);
   }
 
-  public void tag_load(Tag tag, PLCID plc_type, String data) {
+  public boolean tag_load(Tag tag, PLCID plc_type, String data) {
     String f[] = data.split("[|]");
     plc_type.host = f[0];
     switch (f[1]) {
@@ -666,7 +667,7 @@ public class App extends javax.swing.JFrame {
       case "AB": plc_type.type = PLCFactory.PLC_AB; break;
       case "MB": plc_type.type = PLCFactory.PLC_MB; break;
       case "JFC": plc_type.type = PLCFactory.PLC_JFC; break;
-      default: JFLog.log("Unknown Tag Type:" + f[1]);
+      default: JFLog.log("Unknown Tag Type:" + f[1]); return false;
     }
     tag.tag = f[2];
     switch (f[3]) {
@@ -677,7 +678,7 @@ public class App extends javax.swing.JFrame {
       case "int64": tag.size = TagType.int64; break;
       case "float32": tag.size = TagType.float32; break;
       case "float64": tag.size = TagType.float64; break;
-      default: JFLog.log("Unknown size:" + f[3]);
+      default: JFLog.log("Unknown size:" + f[3]); return false;
     }
     if (tag.isFloat()) {
       tag.fmin = Float.valueOf(f[4]);
@@ -697,6 +698,7 @@ public class App extends javax.swing.JFrame {
     } else {
       tag.desc = "";
     }
+    return true;
   }
 
   public String tag_save_short(Tag tag) {

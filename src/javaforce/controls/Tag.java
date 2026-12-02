@@ -126,13 +126,13 @@ public class Tag {
 
   /** Return value as String. */
   public String getString() {
-    if (value == null) return null;
+    if (value == null || value.length == 0) return null;
     switch (size) {
       case TagType.bit: return value[0] != 0 ? "true" : "false";
       case TagType.uint8:
-      case TagType.int8:
+      case TagType.int8: return Integer.toString(LE.getuint8(value, 0));
       case TagType.uint16:
-      case TagType.int16:
+      case TagType.int16: return Integer.toString(LE.getuint16(value, 0));
       case TagType.uint32:
       case TagType.int32: return Integer.toString(LE.getuint32(value, 0));
       case TagType.uint64:
