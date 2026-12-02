@@ -400,6 +400,7 @@ public class TagDialog extends javax.swing.JDialog {
       int _min = Integer.valueOf(min.getText());
       if (_min < 0 || _min > 100) {
         min.requestFocus();
+        min.setBackground(Color.red);
         return false;
       }
     }
