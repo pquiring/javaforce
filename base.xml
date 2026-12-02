@@ -89,7 +89,11 @@
     </sequential>
   </target>
 
-  <target name="depnatives">
+  <condition property="uptodate.app.properties">
+    <uptodate srcfile="${app}.jar" targetfile="${build}/${app}.properties"/>
+  </condition>
+
+  <target name="depnatives" unless="uptodate.app.properties">
     <!-- create ${app}.properties -->
     <propertyfile file="${build}/${app}.properties">
       <entry key="app.name" value="${app}" />
