@@ -2213,4 +2213,28 @@ public class JF {
 
     return dump.toString();
   }
+
+  /** Returns app properties. */
+  public static Properties getAppProperties(String name) {
+    try {
+      Properties props = new Properties();
+      InputStream is = JF.class.getResourceAsStream(name + ".properties");
+      props.load(is);
+      return props;
+    } catch (Exception e) {
+      JFLog.log(e);
+    }
+    return new Properties();
+  }
+
+  /** Returns app version. */
+  public static String getAppVersion(String name) {
+    try {
+      Properties props = getAppProperties(name);
+      return props.getProperty("app.version");
+    } catch (Exception e) {
+      JFLog.log(e);
+      return null;
+    }
+  }
 }

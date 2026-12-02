@@ -1,4 +1,4 @@
-package javaforce.controls.opcua;
+package javaforce.controls.milo;
 
 import java.util.*;
 import java.util.function.*;
@@ -26,7 +26,7 @@ import static org.eclipse.milo.opcua.stack.core.Stack.*;
 /** OPCUA Client.
  *
  * WIP - Not working!
- * 
+ *
  *  See : https://github.com/eclipse-milo/milo/blob/main/milo-examples/client-examples/src/main/java/org/eclipse/milo/examples/client/ClientExample.java
  *
  * @author pquiring

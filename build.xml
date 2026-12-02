@@ -216,6 +216,7 @@
         <include name="**/*.class"/>
         <include name="**/*.md"/>
         <include name="**/*.spv"/>
+        <include name="**/*.properties"/>
       </fileset>
       <fileset dir="${src}">
         <include name="javaforce/icons/16/*.png"/>

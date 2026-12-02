@@ -90,6 +90,13 @@
   </target>
 
   <target name="depnatives">
+    <!-- create ${app}.properties -->
+    <propertyfile file="${build}/${app}.properties">
+      <entry key="app.name" value="${app}" />
+      <entry key="app.version" value="${version}" />
+      <entry key="build.date" type="date" value="now" pattern="yyyy-MM-dd HH:mm:ss" />
+      <entry key="build.number" type="int" default="1" operation="+" />
+    </propertyfile>
   </target>
 
   <target name="ffmpeg">
