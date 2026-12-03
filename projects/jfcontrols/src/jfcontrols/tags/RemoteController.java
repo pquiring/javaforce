@@ -49,8 +49,8 @@ public class RemoteController {
     group = new TagGroup(plc_type, ip);
     group.start(delay);
     plc = PLCFactory.create(plc_type, ip);
-    plc.connect(ip);
-    OPCUAService.addPLC(name, plc);
+    plc.setHost(ip);
+    OPCUAService.addPLC(name, plc, group);
   }
 
   public void cancel() {

@@ -27,13 +27,13 @@ public class OPCUAService {
     }
   }
 
-  public static void addPLC(String name, PLC plc) {
+  public static void addPLC(String name, PLC plc, TagGroup group) {
     if (server != null) {
       JFLog.log("OPCUAService:registerPLC:" + name);
       if (server.hasPLC(name)) {
         JFLog.log("OPCUAService:Error:registerPLC twice:" + name);
       } else {
-        server.registerPLC(name, plc);
+        server.registerPLC(name, plc, group);
       }
     } else {
       JFLog.log("OPCUAService:Error:registerPLC but server not active");
