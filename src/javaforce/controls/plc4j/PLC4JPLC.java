@@ -19,6 +19,7 @@ import org.apache.plc4x.java.api.value.*;
  * @author pquiring
  */
 
+@Deprecated
 public class PLC4JPLC implements PLC {
   private static Object connect_lock = new Object();
   private PlcConnection plcConn;

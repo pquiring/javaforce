@@ -1,1 +1,1 @@
-#define JF_ABI_VERSION "123.3"
+#define JF_ABI_VERSION "124.0"

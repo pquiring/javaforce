@@ -1,5 +1,16 @@
 What's new...
 
+Dec 3/2026 : JF/124.0
+  - new : added OPC-UA Client and Server
+    - see javaforce.controls.opcua.*
+  - jfControls/0.10
+    - added OPC-UA Server on port 4840
+  - note : Apache PLC4J & Eclipse Milo deprecated
+    - finally got PLC4J working but the logic is just too slow (connections taking seconds)
+      at work I connect to 5 PLCs collecting KBs of data TWICE A SECOND
+      might use AI to code some drivers for less-common PLCs
+    - still unable to get Milo examples to work (too complex)
+
 Nov 24/2026 : JF/123.3
   - fix : remove obsolete linux deps
   - new : upgrade to ffmpeg/9.1 (windows)
