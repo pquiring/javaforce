@@ -146,9 +146,11 @@ public class Main implements WebUIHandler {
   }
 
   public static void start() {
+    JFLog.log("Restarting all services...");
     Database.start();
     TagsService.main();
     FunctionService.main();
+    OPCUAService.start();
   }
 
   public static void restart() {
@@ -157,6 +159,7 @@ public class Main implements WebUIHandler {
   }
 
   public static void stop() {
+    JFLog.log("Stopping all services...");
     FunctionService.cancel();
     TagsService.cancel();
     Database.stop();

@@ -23,7 +23,7 @@ public class PLCFactory {
   private static HashMap<String, PLCDriver> drivers = new HashMap<>();
   private static String socks;
 
-  public static boolean debug;
+  public static boolean debug = true;
 
   public final static String PLC_S7 = S7Driver.name;
   public final static String PLC_AB = ABDriver.name;
@@ -103,6 +103,7 @@ public class PLCFactory {
         throw new Exception("SOCKS connection failed");
       }
     } else {
+      if (debug) JFLog.log("PLCFactory.connect:" + host + ":" + port);
       socket = new Socket();
       socket.connect(new InetSocketAddress(host, port), timeout);
     }
