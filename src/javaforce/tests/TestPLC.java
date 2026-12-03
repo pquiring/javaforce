@@ -21,9 +21,6 @@ public class TestPLC {
       usage();
       return;
     }
-    if (false) {
-      OPCUAPLC.setPort(OPCUAPLC.PORT_IGNITION);
-    }
     PLCFactory.debug = true;
     String action = args[0].toLowerCase();
     switch (action) {

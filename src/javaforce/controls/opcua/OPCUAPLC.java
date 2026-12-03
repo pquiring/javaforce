@@ -23,13 +23,13 @@ public class OPCUAPLC extends OPCUA implements PLC {
   private OutputStream os;
   private boolean connected;
   private String host;
+  private int port;
   private String url;
 
   private static Object connect_lock = new Object();
 
   public static boolean debug = false;
   public static boolean validate = true;
-  public static int port = 4840;
   public Exception lastException;
 
   //context
@@ -38,29 +38,41 @@ public class OPCUAPLC extends OPCUA implements PLC {
   private int seq_num;
   private int req_id;
 
-  public static void setPort(int port) {
-    OPCUAPLC.port = port;
-  }
-
   public boolean connect(String host) {
     String user = null;
     String pass = null;
-    int idx = host.indexOf("@");
-    if (idx != -1) {
-      String user_pass = host.substring(0, idx);
-      host = host.substring(idx + 1);
-      idx = user_pass.indexOf(":");
+    {
+      int idx = host.indexOf("@");
       if (idx != -1) {
-        user = user_pass.substring(0, idx);
-        pass = user_pass.substring(idx + 1);
+        String user_pass = host.substring(0, idx);
+        host = host.substring(idx + 1);
+        idx = user_pass.indexOf(":");
+        if (idx != -1) {
+          user = user_pass.substring(0, idx);
+          pass = user_pass.substring(idx + 1);
+        }
       }
     }
+    this.host = host;
+    port = 4840;
+    {
+      try {
+        int idx = host.indexOf(":");
+        if (idx != -1) {
+          port = Integer.valueOf(host.substring(idx + 1));
+          host = host.substring(0, idx);
+        }
+      } catch (Exception e) {
+        JFLog.log(e);
+        return false;
+      }
+    }
+
     synchronized(connect_lock) {
       try {
         socket = PLCFactory.connect(host, port);
         os = socket.getOutputStream();
         is = socket.getInputStream();
-        this.host = host;
         hello(host);
         open_secure_channel();
         create_session_request();
