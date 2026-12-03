@@ -49,6 +49,39 @@ public class TagGroup {
     }
   }
 
+   public void removeTag(String name) {
+    synchronized (tags_lock) {
+      for(Tag tag : tags) {
+        if (tag.tag.equals(name)) {
+          tags.remove(tag);
+          break;
+        }
+      }
+    }
+  }
+
+   public Tag getTag(String name) {
+    synchronized (tags_lock) {
+      for(Tag tag : tags) {
+        if (tag.tag.equals(name)) {
+          return tag;
+        }
+      }
+    }
+    return null;
+   }
+
+  public boolean hasTag(String name) {
+    synchronized (tags_lock) {
+      for(Tag tag : tags) {
+        if (tag.tag.equals(name)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   public PLCID getPLCID() {
     return plcid;
   }
@@ -129,6 +162,10 @@ public class TagGroup {
     reader.active = false;
     reader = null;
     return true;
+  }
+
+  public boolean isActive() {
+    return reader != null;
   }
 
   /** Returns true if controller is Big Endian byte order. */

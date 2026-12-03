@@ -19,6 +19,7 @@ import javaforce.net.*;
 public class OPCUAServer extends OPCUA {
 
   private HashMap<String, PLC> plcs = new HashMap<>();
+  private HashMap<String, TagGroup> groups = new HashMap<>();
   private ServerSocket ss;
   private Server server;
   private boolean active;
@@ -30,6 +31,15 @@ public class OPCUAServer extends OPCUA {
   /** Register a PLC. */
   public void registerPLC(String name, PLC plc) {
     plcs.put(name, plc);
+  }
+
+  /** Register a PLC with a TagGroup.
+   *
+   * If the TagGroup is activly reading tags it can serve as a Tag value cache.
+   */
+  public void registerPLC(String name, PLC plc, TagGroup group) {
+    plcs.put(name, plc);
+    groups.put(name, group);
   }
 
   /** Unregister a PLC. */
@@ -761,7 +771,15 @@ public class OPCUAServer extends OPCUA {
             tag = tag.substring(idx + 1);
             PLC plc = plcs.get(plc_name);
             if (plc != null) {
-              value = plc.readTag(tag);
+              TagGroup group = groups.get(plc_name);
+              if (group != null && group.isActive() && group.hasTag(tag)) {
+                value = group.getTag(tag).getValue();
+              } else {
+                if (plc.connect()) {
+                  value = plc.readTag(tag);
+                  plc.disconnect();
+                }
+              }
               if (value != null) {
                 switch (value.length) {
                   case 1: tag_type = TYPE_UINT8; break;
@@ -865,7 +883,10 @@ public class OPCUAServer extends OPCUA {
               tag = tag.substring(idx + 1);
               PLC plc = plcs.get(plc_name);
               if (plc != null && value != null) {
-                results[a] = plc.writeTag(tag, value);
+                if (plc.connect()) {
+                  results[a] = plc.writeTag(tag, value);
+                  plc.disconnect();
+                }
               }
             }
           //}
