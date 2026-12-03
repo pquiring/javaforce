@@ -20,7 +20,7 @@ import jfcontrols.tags.*;
 
 public class Main implements WebUIHandler {
 
-  public static String version = "0.9";
+  public static String version = "0.10";
   public static ClassLoader loader;
   public static boolean debug = false;
   public static boolean debug_scantime = false;

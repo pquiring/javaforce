@@ -1,6 +1,9 @@
 ChangeLog
 =========
 
+Dec 3, 2026 : v0.10 released
+  - new : added OPCUA Server (port 4840)
+
 Nov 4, 2021 : v0.9 released
   - new : improved support for more Allen Bradley tags
     - such as struct elements, arrays, program tags, etc.
