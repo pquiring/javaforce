@@ -160,4 +160,8 @@ public class PLC4JPLC implements PLC {
   public String getHost() {
     return host;
   }
+
+  public void setHost(String host) {
+    this.host = host;
+  }
 }

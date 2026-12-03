@@ -12,6 +12,10 @@ import java.util.*;
 public interface PLC {
   /** Connects to device. */
   public boolean connect(String host);
+  /** Connects to device using host from connect(String) or setHost(String). */
+  default public boolean connect() {
+    return connect(getHost());
+  }
   /** Disconnects device. */
   public boolean disconnect();
   /** Login with device if required. */
@@ -20,12 +24,14 @@ public interface PLC {
   public boolean isConnected();
   /** Returns PLC registration type. */
   public String getType();
-  /** Returns PLC host (if connected). */
+  /** Returns PLC host. */
   public String getHost();
   /** Returns PLCID that identifies this PLC. */
   default public PLCID getID() {
     return new PLCID(getType(), getHost());
   }
+  /** Set PLC host. */
+  public void setHost(String host);
   /** Returns true if device uses Big Endian byte order. */
   public boolean isBE();
   /** Returns true if device uses Little Endian byte order. */
