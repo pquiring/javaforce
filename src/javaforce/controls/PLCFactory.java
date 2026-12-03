@@ -23,7 +23,7 @@ public class PLCFactory {
   private static HashMap<String, PLCDriver> drivers = new HashMap<>();
   private static String socks;
 
-  public static boolean debug = true;
+  public static boolean debug = false;
 
   public final static String PLC_S7 = S7Driver.name;
   public final static String PLC_AB = ABDriver.name;

@@ -14,6 +14,7 @@ public class RemoteController {
   private int cid;
   private Object lock = new Object();
   private TagGroup group;
+  private PLC plc;
   private HashMap<String, TagBase> map = new HashMap<>();
   private int delay;
   private String ip;
@@ -21,6 +22,7 @@ public class RemoteController {
   private String name;
 
   public RemoteController(int cid, int type, String name, String ip, int speed) {
+    JFLog.log("RemoteController:" + name);
     this.cid = cid;
     this.controllerType = type;
     if (name == null) {
@@ -46,15 +48,18 @@ public class RemoteController {
     }
     group = new TagGroup(plc_type, ip);
     group.start(delay);
-    OPCUAService.addPLC(name, group.getPLC());
+    plc = PLCFactory.create(plc_type, ip);
+    plc.connect(ip);
+    OPCUAService.addPLC(name, plc);
   }
 
   public void cancel() {
+    OPCUAService.removePLC(name);
     synchronized(lock) {
       group.stop();
+      plc.disconnect();
       map.clear();
     }
-    OPCUAService.removePLC(name);
   }
 
   public TagBase getTag(String name) {
@@ -93,5 +98,9 @@ public class RemoteController {
 
   public TagGroup getGroup() {
     return group;
+  }
+
+  public PLC getPLC() {
+    return plc;
   }
 }

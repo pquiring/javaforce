@@ -871,6 +871,7 @@ public class Database {
     c.speed = speed;
     controllers.add(c);
     controllers.save();
+    RemoteControllers.getController(cid);
   }
   public static int getControllerCID(int id) {
     ArrayList<ControllerRow> rows = controllers.getRows();

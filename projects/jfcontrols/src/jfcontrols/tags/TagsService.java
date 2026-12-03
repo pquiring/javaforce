@@ -246,7 +246,7 @@ public class TagsService extends Thread {
         if (tag.dirty) {
           JFLog.log("RemoteTag:c" + tag.cid + ":" + tag.name + ":setValue:" + tag.getValue());
           RemoteController ctrl = RemoteControllers.getController(tag.cid);
-          tag.remoteTag.setString(ctrl.getGroup().getPLC(), tag.getValue());
+          tag.remoteTag.setString(ctrl.getPLC(), tag.getValue());
         }
       }
     }

@@ -24,6 +24,7 @@ public class TestPLC {
     if (false) {
       OPCUAPLC.setPort(OPCUAPLC.PORT_IGNITION);
     }
+    PLCFactory.debug = true;
     String action = args[0].toLowerCase();
     switch (action) {
       case "readtag": readtag(args); break;

@@ -11,6 +11,7 @@ import javaforce.*;
 
 public class TagGroup {
   private PLCID plcid;
+  private Object plc_lock = new Object();
   private PLC plc;
   private String plc_type;
   private String host;
@@ -52,8 +53,23 @@ public class TagGroup {
     return plcid;
   }
 
-  public PLC getPLC() {
-    return plc;
+  public byte[] readTag(String tag) {
+    byte[] value = null;
+    synchronized (plc_lock) {
+      plc.connect(host);
+      value = plc.readTag(tag);
+      plc.disconnect();
+    }
+    return value;
+  }
+
+  public boolean writeTag(String tag, byte[] value) {
+    synchronized (plc_lock) {
+      plc.connect(host);
+      plc.writeTag(tag, value);
+      plc.disconnect();
+    }
+    return true;
   }
 
   public String getPLCType() {
@@ -83,13 +99,15 @@ public class TagGroup {
    */
   public boolean update() {
     if (tags.size() == 0) return true;
-    plc.connect(host);
-    Tag[] taglist = getTags();
-    for(Tag tag : taglist) {
-      tag.read(plc);
-      JF.sleep(read_delay);
+    synchronized (plc_lock) {
+      plc.connect(host);
+      Tag[] taglist = getTags();
+      for(Tag tag : taglist) {
+        tag.read(plc);
+        JF.sleep(read_delay);
+      }
+      plc.disconnect();
     }
-    plc.disconnect();
     return true;
   }
 

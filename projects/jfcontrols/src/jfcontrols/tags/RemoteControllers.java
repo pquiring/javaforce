@@ -16,12 +16,21 @@ public class RemoteControllers {
   private static HashMap<Integer, RemoteController> map = new HashMap<>();
   private static Object lock = new Object();
 
-  public void reset() {
+  public static void reset() {
     RemoteController ctrls[] = map.values().toArray(new RemoteController[0]);
     for(int a=0;a<ctrls.length;a++) {
       ctrls[a].cancel();
     }
     map.clear();
+  }
+
+  public static void start() {
+    ControllerRow[] ctrls = Database.controllers.getRows().toArray(new ControllerRow[0]);
+    JFLog.log("Controllers:" + ctrls.length);
+    for(ControllerRow ctrl : ctrls) {
+      if (ctrl.cid == 0) continue;  //local controller
+      RemoteControllers.getController(ctrl.cid);  //activate controller
+    }
   }
 
   public static RemoteController getController(int cid) {

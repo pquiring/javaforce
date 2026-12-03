@@ -11,6 +11,8 @@ import javaforce.net.*;
 
 /** OPC UA Server.
  *
+ * TODO : Validate username/password.
+ *
  * @author pquiring
  */
 
@@ -22,8 +24,8 @@ public class OPCUAServer extends OPCUA {
   private boolean active;
   private byte[] server_cert;
 
-  private static boolean debug = false;
-  private static boolean validate = true;
+  public static boolean debug = false;
+  public static boolean validate = true;
 
   /** Register a PLC. */
   public void registerPLC(String name, PLC plc) {
@@ -33,6 +35,10 @@ public class OPCUAServer extends OPCUA {
   /** Unregister a PLC. */
   public void unregisterPLC(String name) {
     plcs.remove(name);
+  }
+
+  public boolean hasPLC(String name) {
+    return plcs.containsKey(name);
   }
 
   /** Start Server on default port (4840). */
@@ -763,7 +769,11 @@ public class OPCUAServer extends OPCUA {
                   case 4: tag_type = TYPE_UINT32; break;
                   case 8: tag_type = TYPE_UINT64; break;
                 }
+              } else {
+                JFLog.log("PLC.readTag() failed");
               }
+            } else {
+              JFLog.log("PLC not fouud:" + plc_name);
             }
           }
           if (value != null) {
