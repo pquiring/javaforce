@@ -5,6 +5,7 @@
   <property name="home" value="../.."/>
   <property name="version" value="0.1"/>
   <property name="jre" location="${home}/jre_base"/>
+  <description>jfprint-server</description>
 
   <import file="${home}/base.xml"/>
 

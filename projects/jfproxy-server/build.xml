@@ -5,6 +5,7 @@
   <property name="home" value="../.."/>
   <property name="version" value="0.10"/>
   <property name="jre" location="${home}/jre_base"/>
+  <description>jfproxy-server</description>
 
   <import file="${home}/base.xml"/>
 

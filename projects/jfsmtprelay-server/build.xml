@@ -5,6 +5,7 @@
   <property name="home" value="../.."/>
   <property name="version" value="0.3"/>
   <property name="jre" location="${home}/jre_base"/>
+  <description>jfsmtprelay-server</description>
 
   <import file="${home}/base.xml"/>
 
