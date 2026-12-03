@@ -5,6 +5,7 @@
   <property name="home" value="../.."/>
   <property name="version" value="0.6"/>
   <property name="jre" location="${home}/jre_base"/>
+  <description>jfstun-server</description>
 
   <import file="${home}/base.xml"/>
 
