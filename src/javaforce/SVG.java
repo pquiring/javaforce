@@ -38,7 +38,7 @@ public class SVG {
     shapes.add(shape.toString());
   }
 
-  public void addFontClass(String font_class, String font_style, String font_size, String font_name) {
+  public void addFont(String font_class, String font_style, String font_size, String font_name) {
     StringBuilder style = new StringBuilder();
     style.append(String.format(".%s { font: %s %s %s; }", font_class, font_style, font_size, font_name));
     styles.add(style.toString());
@@ -84,7 +84,7 @@ public class SVG {
     svg.addRectangle(100, 50, 10, 10, 0x00ff00);
     svg.addCircle(150, 50, 10, 0x0000ff);
     svg.addLine(0, 175, 200, 175, 0x000000);
-    svg.addFontClass("small", "bold", "16px", "sans-serif");
+    svg.addFont("small", "bold", "16px", "sans-serif");
     svg.addText(50, 25, "Sample Text", "small", 0xffff00);
     String str = svg.generate(0, 0, 200, 200, 200, 200, 0x000000);
     String file = "test.svg";
