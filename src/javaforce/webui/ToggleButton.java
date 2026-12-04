@@ -21,6 +21,15 @@ public class ToggleButton extends TextComponent {
     setColor();
     setClass("button");
   }
+  public ToggleButton(String textOff, String textOn) {
+    this.textOff = textOff;
+    this.textOn = textOn;
+    setColors(Color.darkGrey, Color.grey);
+    addEvent("onclick", "onClick(event, this);");
+    setColor();
+    setText();
+    setClass("button");
+  }
   public ToggleButton(String text, int clrOff, int clrOn) {
     this.text = text;
     setColors(clrOff, clrOn);
@@ -55,7 +64,17 @@ public class ToggleButton extends TextComponent {
     setColor();
     setClass("button");
   }
-
+  public ToggleButton(Resource img, String textOff, String textOn, int clrOff, int clrOn) {
+    this.img = new Image(img);
+    add(this.img);
+    this.textOff = textOff;
+    this.textOn = textOn;
+    setColors(clrOff, clrOn);
+    addEvent("onclick", "onClick(event, this);");
+    setColor();
+    setText();
+    setClass("button");
+  }
   public ToggleButton(Icon icon, String text) {
     this.icon = icon;
     add(this.icon);
@@ -71,6 +90,16 @@ public class ToggleButton extends TextComponent {
     setColors(clrOff, clrOn);
     addEvent("onclick", "onClick(event, this);");
     setColor();
+  }
+  public ToggleButton(Icon icon, String textOff, String textOn, int clrOff, int clrOn) {
+    this.icon = icon;
+    add(this.icon);
+    this.textOff = textOff;
+    this.textOn = textOn;
+    setColors(clrOff, clrOn);
+    addEvent("onclick", "onClick(event, this);");
+    setColor();
+    setText();
   }
 
   private void setColor() {
