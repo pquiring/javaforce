@@ -8,6 +8,7 @@ package javaforce.webui;
 import javaforce.webui.event.*;
 
 public class ToggleButton extends TextComponent {
+  private String textOff, textOn;
   private boolean state;
   private int clrOff, clrOn;
   private Image img;
@@ -25,6 +26,15 @@ public class ToggleButton extends TextComponent {
     setColors(clrOff, clrOn);
     addEvent("onclick", "onClick(event, this);");
     setColor();
+    setClass("button");
+  }
+  public ToggleButton(String textOff, String textOn, int clrOff, int clrOn) {
+    this.textOff = textOff;
+    this.textOn = textOn;
+    setColors(clrOff, clrOn);
+    addEvent("onclick", "onClick(event, this);");
+    setColor();
+    setText();
     setClass("button");
   }
   public ToggleButton(Resource img, String text) {
@@ -66,9 +76,15 @@ public class ToggleButton extends TextComponent {
   private void setColor() {
     setBackColor(state ? clrOn : clrOff);
   }
+  private void setText() {
+    if (textOff != null && textOn != null) {
+      setText(state ? textOn : textOff);
+    }
+  }
   public void onClick(String[] args, MouseEvent me) {
     state = !state;
     setColor();
+    setText();
     onChanged(args);
     super.onClick(args, me);
   }
@@ -102,6 +118,7 @@ public class ToggleButton extends TextComponent {
   public void setSelected(boolean state) {
     this.state = state;
     setColor();
+    setText();
   }
   public boolean isSelected() {
     return state;

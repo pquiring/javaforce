@@ -437,7 +437,13 @@ public class Panels {
         case "1": on = value; break;
       }
     }
-    ToggleButton b = new ToggleButton(v.text, Integer.valueOf(off, 16), Integer.valueOf(on, 16));
+    ToggleButton b;
+    if (v.text.contains("|")) {
+      String[] texts = v.text.split("[|]");
+      b = new ToggleButton(texts[0], texts[1], Integer.valueOf(off, 16), Integer.valueOf(on, 16));
+    } else {
+      b = new ToggleButton(v.text, Integer.valueOf(off, 16), Integer.valueOf(on, 16));
+    }
     b.addClickListener((me, c) -> {
       Events.click(c);
     });

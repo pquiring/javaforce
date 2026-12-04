@@ -210,6 +210,7 @@ public class Database {
     //create default config
     setConfig("version", Version);
     setConfig("strict_tags", "false");
+    setConfig("opcua_port", "4840");
     //create lists
     list = addList("jfc_ctrl_type");
     list.add(new ListRow(0, "JFC"));
@@ -448,7 +449,6 @@ public class Database {
     id = addPanel("jfc_config", false, true);
     celltable = addCellTable("jfc_config", id);
     celltable.add(new CellRow(id,5,1,4,1,"button","","Change Password").setFunc("jfc_config_password"));
-    celltable.add(new CellRow(id,10,1,4,1,"togglebutton","","Strict Tag Checking").setTag("jfc_config_value_boolean_strict_tags"));
     celltable.add(new CellRow(id,15,1,2,1,"link","","Help").setArg("config"));
     celltable.add(new CellRow(id,1,2,3,1,"label","","Database"));
     celltable.add(new CellRow(id,4,2,2,1,"button","","Shutdown").setFunc("jfc_config_shutdown"));
@@ -457,8 +457,12 @@ public class Database {
     celltable.add(new CellRow(id,13,2,2,1,"button","","Restore").setFunc("jfc_config_restore"));
     celltable.add(new CellRow(id,16,2,7,1,"combobox","backups","").setArg("jfc_config_backups"));
     celltable.add(new CellRow(id,1,3,20,1,"label","jfc_config_status", ""));
-    celltable.add(new CellRow(id,1,4,3,1,"label","","ErrorLog"));
-    celltable.add(new CellRow(id,1,5,1,1,"table","jfc_config_errors", ""));
+    celltable.add(new CellRow(id,1,4,5,1,"label","","Strict Tag Checking"));
+    celltable.add(new CellRow(id,7,4,2,1,"togglebutton","strict_tags","Disable|Enable").setTag("jfc_config_value_boolean_strict_tags"));
+    celltable.add(new CellRow(id,1,5,5,1,"label","","OPC-UA Port"));
+    celltable.add(new CellRow(id,7,5,2,1,"textfield","opcua_port","4840").setTag("jfc_config_value_int_opcua_port"));
+    celltable.add(new CellRow(id,1,10,3,1,"label","","ErrorLog"));
+    celltable.add(new CellRow(id,1,11,1,1,"table","jfc_config_errors", ""));
     celltable.save();
 
     id = addPanel("jfc_alarm_editor", false, true);
