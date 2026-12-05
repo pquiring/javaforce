@@ -23,6 +23,9 @@
         </File>
         <File Id="jfcontrols.jar" Source="jfcontrols.jar" />
         <File Id="javaforce.jar" Source="javaforce.jar" />
+        <File Id="mysql_jdbc.jar" Source="mysql-jdbc.jar" />
+        <File Id="mssql_jdbc.jar" Source="mssql-jdbc.jar" />
+        <File Id="postgresql_jdbc.jar" Source="postgresql-jdbc.jar" />
         <ServiceInstall Id="ServiceInstaller" Type="ownProcess" Name="jfControls" DisplayName="jfControls" Description="jfControls" Start="auto" ErrorControl="normal" />
         <ServiceControl Id="StartService" Start="install" Stop="both" Remove="uninstall" Name="jfControls" Wait="yes" />
       </Component>
