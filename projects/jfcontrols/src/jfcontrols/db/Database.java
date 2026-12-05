@@ -23,6 +23,7 @@ public class Database {
   public static Table<PanelRow> panels;
   public static TableList<CellRow> cells;
   public static Table<ControllerRow> controllers;
+  public static Table<SQLRow> sqls;
   public static Table<UserRow> users;
   public static TableList<ListRow> lists;
   public static Table<LogicRow> logics;
@@ -45,7 +46,7 @@ public class Database {
   public static TableList<BlockRow> blocks;
   public static TableList<WatchRow> watches;
 
-  public static String Version = "1.2";
+  public static String Version = "0.001";
 
   public static int FUNC_INIT = 1;
   public static int FUNC_MAIN = 2;
@@ -63,6 +64,8 @@ public class Database {
     cells.load(Paths.dataPath + "/config/cells");
     controllers = new Table<ControllerRow>(() -> {return new ControllerRow();});
     controllers.load(Paths.dataPath + "/config/ctrls.dat");
+    sqls = new Table<SQLRow>(() -> {return new SQLRow();});
+    sqls.load(Paths.dataPath + "/config/sqls.dat");
     users = new Table<UserRow>(() -> {return new UserRow();});
     users.load(Paths.dataPath + "/config/users.dat");
     lists = new TableList<ListRow>(() -> {return new ListRow();});
@@ -102,27 +105,26 @@ public class Database {
     visionareas = new Table<VisionAreaRow>(() -> {return new VisionAreaRow();});
     visionareas.load(Paths.dataPath + "/config/visionareas.dat");
 
-    String version = getConfig("version");
-    if (version == null) version = "0.0";
-    JFLog.log("Database version=" + version);
-    switch (version) {
-      case "1.2":
-        break;
-      case "1.1":
-        update_panels();
-        update_version();
-        break;
-      case "1.0":
-//        create_card_system();
-        create_vision_system();
-        update_version();
-        break;
-      case "0.0":
-        create();
-//        create_card_system();
-        create_vision_system();
-        break;
+    String cfg_Version = getConfig("Version");
+    if (cfg_Version == null) cfg_Version = "0.0";
+    JFLog.log("Database version=" + cfg_Version);
+    float f_cfg_version = Float.valueOf(cfg_Version);
+    float f_Version = Float.valueOf(Version);
+    if (f_cfg_version == 0.0f) {
+      create();
+      create_card_system();
+      create_vision_system();
+    } else if (f_cfg_version < f_Version) {
+      //TODO : add upgrade functions when app reaches 1.0
+      recreate();
     }
+  }
+
+  private static void recreate() {
+    //upgrade not available - purge all and recreate
+    JFLog.log("Database : purge and recreate...");
+    JF.deletePathEx(Paths.dataPath + "/config", "*.[.]dat");
+    start();
   }
 
   public static void stop() {
@@ -159,56 +161,13 @@ public class Database {
     start();
   }
 
-  private static void update_version() {
-    setConfig("version", Version);
-    create_main_menu(getPanelByName("jfc_menu").id);
-  }
-
-  private static void update_panels() {
-    //rename panels : add usr_ to user visible panels
-    {
-      ArrayList<PanelRow> rows = panels.getRows();
-      for(PanelRow row : rows) {
-        String name = row.name;
-        JFLog.log("panel:" + row.name + ":" + row.id);
-        if (name.startsWith("jfc_")) continue;
-        if (name.startsWith("usr_")) continue;
-        //add usr_
-        row.name = "usr_" + name;
-        Table<CellRow> table = (Table<CellRow>)cells.get(name);
-        if (table == null) {
-          table = addCellTable(row.name, row.id);
-        } else {
-          table.setName("usr_" + name);
-        }
-        table.save();
-      }
-    }
-    panels.save();
-    {
-      ArrayList<Table<CellRow>> rows = cells.getTables();
-      int cnt = rows.size();
-      for(int idx = 0;idx<cnt;) {
-        Table<CellRow> table = rows.get(idx);
-        JFLog.log("cellTable:" + table.getName() + ":" + table.getXId());
-        if (Database.getPanelById(table.getXId()) == null) {
-          JFLog.log("deleteCellTable:" + table.getName() + ":" + table.getXId());
-          cells.remove(table.getTableId());
-          cnt--;
-        } else {
-          idx++;
-        }
-      }
-    }
-  }
-
   private static void create() {
     JFLog.log("Database create...");
     Table<ListRow> list;
     addUser("admin", "admin");
     addUser("oper", "oper");
     //create default config
-    setConfig("version", Version);
+    setConfig("Version", Version);
     setConfig("strict_tags", "false");
     setConfig("opcua_port", "4840");
     //create lists
@@ -253,6 +212,12 @@ public class Database {
     list.add(new ListRow(4, "light3"));
     list.add(new ListRow(5, "progressbar"));
     list.add(new ListRow(6, "image"));
+    list.save();
+
+    list = addList("jfc_sql_drivers");
+    list.add(new ListRow(0, "MySQL"));
+    list.add(new ListRow(1, "MSSQL"));
+    list.add(new ListRow(2, "PostgreSQL"));
     list.save();
 
     //create local controller
@@ -461,8 +426,24 @@ public class Database {
     celltable.add(new CellRow(id,7,4,2,1,"togglebutton","strict_tags","Disable|Enable").setTag("jfc_config_value_boolean_strict_tags"));
     celltable.add(new CellRow(id,1,5,5,1,"label","","OPC-UA Port"));
     celltable.add(new CellRow(id,7,5,2,1,"textfield","opcua_port","4840").setTag("jfc_config_value_int_opcua_port"));
+    celltable.add(new CellRow(id,1,6,5,1,"label","","SQL Databases"));
+    celltable.add(new CellRow(id,7,6,2,1,"button","","Config").setFunc("jfc_config_sql"));
     celltable.add(new CellRow(id,1,10,3,1,"label","","ErrorLog"));
     celltable.add(new CellRow(id,1,11,1,1,"table","jfc_config_errors", ""));
+    celltable.save();
+
+    id = addPanel("jfc_config_sql", false, true);
+    celltable = addCellTable("jfc_config_sql", id);
+    celltable.add(new CellRow(id,2,1,3,1,"label","","Name"));
+    celltable.add(new CellRow(id,5,1,3,1,"label","","Driver"));
+    celltable.add(new CellRow(id,8,1,3,1,"label","","Server"));
+    celltable.add(new CellRow(id,11,1,3,1,"label","","Database"));
+    celltable.add(new CellRow(id,14,1,3,1,"label","","User"));
+    celltable.add(new CellRow(id,17,1,3,1,"label","","Pass"));
+    celltable.add(new CellRow(id,21,1,3,1,"button","","New").setFunc("jfc_config_sql_new"));
+    celltable.add(new CellRow(id,25,1,3,1,"button","","Save").setFunc("jfc_config_sql_save"));
+    celltable.add(new CellRow(id,29,1,2,1,"link","","Help").setArg("config_sql"));
+    celltable.add(new CellRow(id,2,2,0,0,"table","jfc_config_sql",""));
     celltable.save();
 
     id = addPanel("jfc_alarm_editor", false, true);
@@ -922,6 +903,33 @@ public class Database {
         if (row.tags.contains(match)) return true;
       }
     }
+    return false;
+  }
+
+  public static void addSQL(String name, int driver, String database, String user, String pass) {
+    SQLRow sql = new SQLRow();
+    sql.name = name;
+    sql.driver = driver;
+    sql.database = database;
+    sql.user = user;
+    sql.pass = pass;
+    sqls.add(sql);
+    sqls.save();
+  }
+  public static void deleteSQLById(int id) {
+    ArrayList<SQLRow> rows = sqls.getRows();
+    int cnt = rows.size();
+    for(int a=0;a<cnt;a++) {
+      SQLRow sql = (SQLRow)rows.get(a);
+      if (sql.id == id) {
+        rows.remove(a);
+        break;
+      }
+    }
+    sqls.save();
+  }
+  public static boolean isSQLInUse(int cid) {
+    //TODO
     return false;
   }
 
@@ -1910,6 +1918,85 @@ public class Database {
         }
         break;
       }
+      case "sqls": {
+        Table<SQLRow> table = sqls;
+        ArrayList<SQLRow> rows = table.getRows();
+        int cnt = rows.size();
+        int rowid = Integer.valueOf(id);
+        switch (col) {
+          case "name": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                row.name = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "driver": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                row.driver = Integer.valueOf(value);
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "server": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                row.server = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "database": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                row.database = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "user": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                row.user = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "pass": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                row.pass = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          default: {
+            JFLog.log("Unknown sqls col:" + col);
+            break;
+          }
+        }
+        break;
+      }
       case "tags": {
         Table<TagRow> table = tags;
         ArrayList<TagRow> rows = table.getRows();
@@ -2358,6 +2445,69 @@ public class Database {
               ControllerRow row = (ControllerRow)rows.get(a);
               if (row.id == rowid) {
                 return Integer.toString(row.speed);
+              }
+            }
+            break;
+          }
+        }
+        break;
+      }
+      case "sqls": {
+        Table<SQLRow> table = sqls;
+        ArrayList<SQLRow> rows = table.getRows();
+        int cnt = rows.size();
+        int rowid = Integer.valueOf(id);
+        switch (col) {
+          case "name": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.name;
+              }
+            }
+            break;
+          }
+          case "driver": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                return Integer.toString(row.driver);
+              }
+            }
+            break;
+          }
+          case "server": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.server;
+              }
+            }
+            break;
+          }
+          case "database": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.database;
+              }
+            }
+            break;
+          }
+          case "user": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.user;
+              }
+            }
+            break;
+          }
+          case "pass": {
+            for(int a=0;a<cnt;a++) {
+              SQLRow row = (SQLRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.pass;
               }
             }
             break;

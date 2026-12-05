@@ -620,6 +620,7 @@ public class Panels {
         pairs[pos++] = udts[a];
       }
     } else {
+      JFLog.log("getList:" + arg);
       javaforce.db.Table<ListRow> listTable = Database.getList(arg);
       ListRow data[] = (ListRow[])listTable.getRows().toArray(new ListRow[0]);
       pairs = new String[data.length][];
@@ -778,6 +779,25 @@ public class Panels {
           cells.add(createCell(12, a, 2, 1, "button", null, "Tags", null, "jfc_ctrl_tags", id, null));
           if (style == null) {
             cells.add(createCell(15, a, 2, 1, "button", null, "Delete", null, "jfc_ctrl_delete", cid, null));
+          }
+        }
+        break;
+      }
+      case "jfc_config_sql" : {
+        SQLRow[] sqls = Database.sqls.getRows().toArray(new SQLRow[0]);
+        for(int a=0;a<sqls.length;a++) {
+          String style = null;
+          String id = Integer.toString(sqls[a].id);
+          String _name = sqls[a].name;
+          String server = sqls[a].server;
+          cells.add(createCell(0, a, 3, 1, "textfield", null, _name, "jfc_sqls_name_str_" + id, null, null, style));
+          cells.add(createCell(3, a, 3, 1, "combobox", null, null, "jfc_sqls_driver_int_" + id, null, "jfc_sql_drivers", style));
+          cells.add(createCell(6, a, 3, 1, "textfield", null, server, "jfc_sqls_server_str_" + id, null, null, style));
+          cells.add(createCell(9, a, 3, 1, "textfield", null, null, "jfc_sqls_database_str_" + id, null, null, style));
+          cells.add(createCell(12, a, 3, 1, "textfield", null, null, "jfc_sqls_user_str_" + id, null, null, style));
+          cells.add(createCell(15, a, 3, 1, "textfield", null, null, "jfc_sqls_pass_str_" + id, null, null, style));
+          if (style == null) {
+            cells.add(createCell(20, a, 2, 1, "button", null, "Delete", null, "jfc_sql_delete", id, null));
           }
         }
         break;

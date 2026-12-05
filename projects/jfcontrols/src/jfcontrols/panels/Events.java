@@ -64,6 +64,12 @@ public class Events {
             client.setPanel(Panels.getPanel("jfc_controllers", client));
             break;
           }
+          case "jfc_sql_delete": {
+            int id = Integer.valueOf(arg);
+            Database.deleteSQLById(id);
+            client.setPanel(Panels.getPanel("jfc_config_sql", client));
+            break;
+          }
           case "jfc_funcs_delete": {
             int id = Integer.valueOf(arg);
             Database.deleteFunctionById(id);
@@ -303,6 +309,25 @@ public class Events {
         client.setPanel(Panels.getPanel("jfc_xref", client));
         break;
       }
+      case "jfc_config_sql_new": {
+        synchronized(lock) {
+          Database.addSQL("SQL" + (Database.sqls.getCount() + 1), 0, "", "", "");
+          client.setPanel(Panels.getPanel("jfc_config_sql", client));
+        }
+        break;
+      }
+      case "jfc_config_sql_delete": {
+        if (Database.isSQLInUse(Integer.valueOf(arg))) {
+          Panels.showError(client, "Can not delete SQL that is in use!");
+          break;
+        }
+        client.setProperty("arg", arg);
+        Panels.confirm(client, "Delete SQL?", "jfc_sql_delete");
+        break;
+      }
+      case "jfc_config_sql_save": {
+        break;
+      }
       case "jfc_xref_view_func": {
         client.setProperty("func", Integer.valueOf(arg));
         client.setPanel(Panels.getPanel("jfc_func_editor", client));
@@ -372,6 +397,10 @@ public class Events {
         ((TextField)context.getComponent("jfc_password_new")).setText("");
         ((TextField)context.getComponent("jfc_password_confirm")).setText("");
         context.jfc_change_password.setVisible(true);
+        break;
+      }
+      case "jfc_config_sql": {
+        client.setPanel(Panels.getPanel("jfc_config_sql", client));
         break;
       }
       case "jfc_change_password_ok": {
