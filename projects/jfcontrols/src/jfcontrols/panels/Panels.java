@@ -465,7 +465,7 @@ public class Panels {
         String col = f[2];
         String type = f[3];
         String id = f[4];
-        text = Database.select(table, id, col, type);
+        text = Database.select(client, table, id, col, type);
         if (text == null) text = "false";
         b.setSelected(!text.equals("false"));
       } else {
@@ -514,7 +514,7 @@ public class Panels {
         String col = f[2];
         String type = f[3];
         String id = f[4];
-        text = Database.select(table, id, col, type);
+        text = Database.select(client, table, id, col, type);
       } else {
         text = context.read(tag);
       }
@@ -552,7 +552,7 @@ public class Panels {
         String col = f[2];
         String type = f[3];
         String id = f[4];
-        text = Database.select(table, id, col, type);
+        text = Database.select(client, table, id, col, type);
       } else {
         text = context.read(tag);
       }
@@ -619,6 +619,13 @@ public class Panels {
       for(int a=0;a<udts.length;a++) {
         pairs[pos++] = udts[a];
       }
+    } else if (arg.equals("jfc_sql_databases")) {
+      SQLRow rows[] = Database.getSQLs();
+      pairs = new String[rows.length][2];
+      for(int a=0;a<rows.length;a++) {
+        pairs[a][0] = Integer.toString(rows[a].id);
+        pairs[a][1] = rows[a].name;
+      }
     } else {
       JFLog.log("getList:" + arg);
       javaforce.db.Table<ListRow> listTable = Database.getList(arg);
@@ -638,7 +645,7 @@ public class Panels {
         String col = f[2];
         String type = f[3];
         String id = f[4];
-        value = Database.select(table, id, col, type);
+        value = Database.select(client, table, id, col, type);
       } else {
         value = context.read(tag);
       }
@@ -693,7 +700,7 @@ public class Panels {
         String col = f[2];
         String type = f[3];
         String id = f[4];
-        value = Database.select(table, id, col, type);
+        value = Database.select(client, table, id, col, type);
         if (value != null) {
           value = value.equals("false") ? "0" : "1";
         }
@@ -755,24 +762,24 @@ public class Panels {
 //   cells[][] = "id,x,y,w,h,comp,name,text,tag,func,arg,style"
   private static Component getTable(CellRow v, Container container, Rectangle r, WebUIClient client) {
     ClientContext context = (ClientContext)client.getProperty("context");
-    String name = v.name;
-    String arg = v.arg;
+    String cell_name = v.name;
+    String cell_arg = v.arg;
     ArrayList<CellRow> cells = new ArrayList<CellRow>();
     ArrayList<Node> nodes = new ArrayList<Node>();
-    Table table;
-    JFLog.log("getTable:" + name);
-    switch (name) {
+    Table cell_table;
+    JFLog.log("getTable:" + cell_name);
+    switch (cell_name) {
       case "jfc_ctrls" : {
         ControllerRow[] ctrls = Database.controllers.getRows().toArray(new ControllerRow[0]);
         for(int a=0;a<ctrls.length;a++) {
           String style = ctrls[a].cid == 0 ? "disabled" : null;
           String id = Integer.toString(ctrls[a].id);
           String cid = Integer.toString(ctrls[a].cid);
-          String _name = ctrls[a].name;
+          String name = ctrls[a].name;
           String ip = ctrls[a].ip;
           JFLog.log("ctrl:cid=" + cid + ":ip=" + ip);
           cells.add(createCell(0, a, 1, 1, "textfield", null, cid, "jfc_ctrls_cid_int_" + id, null, null, style));
-          cells.add(createCell(1, a, 3, 1, "textfield", null, _name, "jfc_ctrls_name_str_" + id, null, null, style));
+          cells.add(createCell(1, a, 3, 1, "textfield", null, name, "jfc_ctrls_name_str_" + id, null, null, style));
           cells.add(createCell(4, a, 3, 1, "textfield", null, ip, "jfc_ctrls_ip_str_" + id, null, null, style));
           cells.add(createCell(7, a, 2, 1, "combobox", null, null, "jfc_ctrls_type_int_" + id, null, "jfc_ctrl_type", style));
           cells.add(createCell(9, a, 2, 1, "combobox", null, null, "jfc_ctrls_speed_int_" + id, null, "jfc_ctrl_speed", style));
@@ -788,9 +795,9 @@ public class Panels {
         for(int a=0;a<sqls.length;a++) {
           String style = null;
           String id = Integer.toString(sqls[a].id);
-          String _name = sqls[a].name;
+          String name = sqls[a].name;
           String server = sqls[a].server;
-          cells.add(createCell(0, a, 3, 1, "textfield", null, _name, "jfc_sqls_name_str_" + id, null, null, style));
+          cells.add(createCell(0, a, 3, 1, "textfield", null, name, "jfc_sqls_name_str_" + id, null, null, style));
           cells.add(createCell(3, a, 3, 1, "combobox", null, null, "jfc_sqls_driver_int_" + id, null, "jfc_sql_drivers", style));
           cells.add(createCell(6, a, 3, 1, "textfield", null, server, "jfc_sqls_server_str_" + id, null, null, style));
           cells.add(createCell(9, a, 3, 1, "textfield", null, null, "jfc_sqls_database_str_" + id, null, null, style));
@@ -798,6 +805,42 @@ public class Panels {
           cells.add(createCell(15, a, 3, 1, "textfield", null, null, "jfc_sqls_pass_str_" + id, null, null, style));
           if (style == null) {
             cells.add(createCell(20, a, 2, 1, "button", null, "Delete", null, "jfc_sql_delete", id, null));
+          }
+        }
+        break;
+      }
+      case "jfc_config_transaction" : {
+        TransactionRow[] transactions = Database.transactions.getRows().toArray(new TransactionRow[0]);
+        for(int a=0;a<transactions.length;a++) {
+          String style = null;
+          String id = Integer.toString(transactions[a].id);
+          String name = transactions[a].name;
+          String table = transactions[a].table;
+          String interval = transactions[a].getInterval();
+          cells.add(createCell(0, a, 3, 1, "textfield", null, name, "jfc_transactions_name_str_" + id, null, null, style));
+          cells.add(createCell(3, a, 3, 1, "combobox", null, null, "jfc_transactions_sql_int_" + id, null, "jfc_sql_databases", style));
+          cells.add(createCell(6, a, 3, 1, "textfield", null, table, "jfc_transactions_table_str_" + id, null, null, style));
+          cells.add(createCell(9, a, 3, 1, "textfield", null, interval, "jfc_transactions_interval_str_" + id, null, null, style));
+          cells.add(createCell(12, a, 3, 1, "button", null, "Columns", null, "jfc_transaction_cols", id, style));
+          if (style == null) {
+            cells.add(createCell(20, a, 2, 1, "button", null, "Delete", null, "jfc_config_transaction_delete", id, null));
+          }
+        }
+        break;
+      }
+      case "jfc_config_transaction_cols" : {
+        int tid = (Integer)client.getProperty("transaction");
+        TransactionRow transaction = Database.getTransactionById(tid);
+        SQLColumn[] cols = transaction.cols.toArray(new SQLColumn[0]);
+        for(int a=0;a<cols.length;a++) {
+          String style = null;
+          String name = cols[a].name;
+          String tag = cols[a].tag;
+          String id = Integer.toString(cols[a].id);
+          cells.add(createCell(0, a, 3, 1, "textfield", null, name, "jfc_transactioncol_name_str_" + id, null, null, style));
+          cells.add(createCell(3, a, 3, 1, "textfield", null, tag, "jfc_transactioncol_tag_str_" + id, null, null, style));
+          if (style == null) {
+            cells.add(createCell(20, a, 2, 1, "button", null, "Delete", null, "jfc_config_transaction_cols_delete", id, null));
           }
         }
         break;
@@ -971,12 +1014,12 @@ public class Panels {
         int pid = (Integer)client.getProperty("panel");
         CellRow data[] = Database.getCells(Database.getPanelById(pid).name);
         LayersPanel layers = new LayersPanel();
-        table = buildTable(new Table(cellWidth, cellHeight, 1, 1), null, data, client, 64, 64, null);
-        table.setName("t1");
-        context.t1 = table;
-        r.width = table.getColumns();
-        r.height = table.getRows();
-        layers.add(table);
+        cell_table = buildTable(new Table(cellWidth, cellHeight, 1, 1), null, data, client, 64, 64, null);
+        cell_table.setName("t1");
+        context.t1 = cell_table;
+        r.width = cell_table.getColumns();
+        r.height = cell_table.getRows();
+        layers.add(cell_table);
         for(int a=0;a<data.length;a++) {
           CellRow cell = data[a];
           cells.add(createCell(cell.x, cell.y, cell.w, cell.h, "overlay", null, null, null, null, null, null));
@@ -989,10 +1032,10 @@ public class Panels {
             }
           }
         }
-        table = buildTable(new Table(cellWidth, cellHeight, 1, 1), null, cells.toArray(new CellRow[cells.size()]), client, 64, 64, null);
-        table.setName("t2");
-        context.t2 = table;
-        layers.add(table);
+        cell_table = buildTable(new Table(cellWidth, cellHeight, 1, 1), null, cells.toArray(new CellRow[cells.size()]), client, 64, 64, null);
+        cell_table.setName("t2");
+        context.t2 = cell_table;
+        layers.add(cell_table);
         return layers;
       }
       case "jfc_funcs": {
@@ -1036,7 +1079,7 @@ public class Panels {
         return tabs;
       }
       case "jfc_logics": {
-        LogicRow items[] = Database.getLogicsByGroupId(arg);
+        LogicRow items[] = Database.getLogicsByGroupId(cell_arg);
         for(int a=0;a<items.length;a++) {
           String desc = items[a].name;
           String shortname = items[a].shortname;
@@ -1062,7 +1105,7 @@ public class Panels {
       }
       case "jfc_rung_viewer": {
         int fid = (Integer)client.getProperty("func");
-        int rid = Integer.valueOf(arg);
+        int rid = Integer.valueOf(cell_arg);
         RungRow data = Database.getRungById(fid, rid);
         Rungs rungs = (Rungs)client.getProperty("rungs");
         Rung rung = buildRung(data, cells, nodes, client, true, fid);
@@ -1101,16 +1144,16 @@ public class Panels {
         String alarmName = fields[IDs.fid_alarm_text].getString8();
         boolean alarmAck = fields[IDs.fid_alarm_ack].getBoolean();
         cells.add(createCell(2, 0, 2, 1, "label", null, alarmAck ? "X" : "", null, null, null, null));
-        cells.add(createCell(4, 0, 10, 1, "label", null, arg + ":" + alarmName, null, null, null, null));
+        cells.add(createCell(4, 0, 10, 1, "label", null, cell_arg + ":" + alarmName, null, null, null, null));
         break;
       }
       case "jfc_alarm_history": {
-        long start = Long.valueOf(arg);
+        long start = Long.valueOf(cell_arg);
         long end = start + ms_per_day;
         AlarmRow data[] = Database.getAlarms(start, end);
         for(int a=0;a<data.length;a++) {
           cells.add(createCell(2, a, 4, 1, "label", null, Long.toString(data[a].timestamp), null, null, null, null));  //when
-          cells.add(createCell(6, a, 10, 1, "label", null, arg + ":" + data[a], null, null, null, null));  //name
+          cells.add(createCell(6, a, 10, 1, "label", null, cell_arg + ":" + data[a], null, null, null, null));  //name
         }
         break;
       }
@@ -1172,21 +1215,21 @@ public class Panels {
         break;
       }
       default: {
-        JFLog.log("Unknown table:" + name);
+        JFLog.log("Unknown table:" + cell_name);
       }
     }
-    table = buildTable(new Table(cellWidth, cellHeight, 1, 1), container, cells.toArray(new CellRow[cells.size()]), client, -1, -1, nodes.toArray(new Node[nodes.size()]));
-    r.width = table.getColumns();
-    r.height = table.getRows();
-    switch (name) {
+    cell_table = buildTable(new Table(cellWidth, cellHeight, 1, 1), container, cells.toArray(new CellRow[cells.size()]), client, -1, -1, nodes.toArray(new Node[nodes.size()]));
+    r.width = cell_table.getColumns();
+    r.height = cell_table.getRows();
+    switch (cell_name) {
       case "jfc_rung_viewer": {
         Rungs rungs = (Rungs)client.getProperty("rungs");
-        rungs.rungs.get(rungs.rungs.size() - 1).table = table;
-        layoutNodes(rungs.rungs.get(rungs.rungs.size()-1).root, table, client);
+        rungs.rungs.get(rungs.rungs.size() - 1).table = cell_table;
+        layoutNodes(rungs.rungs.get(rungs.rungs.size()-1).root, cell_table, client);
         break;
       }
     }
-    return table;
+    return cell_table;
   }
   private static Component getAutoScroll(CellRow v, Container container, WebUIClient client) {
     //auto scroll components are placed below the main table

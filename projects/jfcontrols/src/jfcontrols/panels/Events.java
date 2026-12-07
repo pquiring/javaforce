@@ -70,6 +70,19 @@ public class Events {
             client.setPanel(Panels.getPanel("jfc_config_sql", client));
             break;
           }
+          case "jfc_transaction_delete": {
+            int id = Integer.valueOf(arg);
+            Database.deleteTransactionById(id);
+            client.setPanel(Panels.getPanel("jfc_config_transaction", client));
+            break;
+          }
+          case "jfc_transaction_cols_delete": {
+            int tid = Integer.valueOf(client.getProperty("transaction").toString());
+            int id = Integer.valueOf(arg);
+            Database.deleteTransactionColumnById(tid, id);
+            client.setPanel(Panels.getPanel("jfc_config_transaction_cols", client));
+            break;
+          }
           case "jfc_funcs_delete": {
             int id = Integer.valueOf(arg);
             Database.deleteFunctionById(id);
@@ -325,7 +338,37 @@ public class Events {
         Panels.confirm(client, "Delete SQL?", "jfc_sql_delete");
         break;
       }
-      case "jfc_config_sql_save": {
+      case "jfc_config_transaction_new": {
+        synchronized(lock) {
+          if (Database.sqls.getCount() == 0) {
+            Panels.showError(client, "No SQL Databases are configured!");
+          } else {
+            Database.addTransaction("T" + (Database.transactions.getCount() + 1), 0, "", "1:0:0");
+            client.setPanel(Panels.getPanel("jfc_config_transaction", client));
+          }
+        }
+        break;
+      }
+      case "jfc_config_transaction_delete": {
+        if (Database.isTransactionInUse(Integer.valueOf(arg))) {
+          Panels.showError(client, "Can not delete Transaction that is in use!");
+          break;
+        }
+        client.setProperty("arg", arg);
+        Panels.confirm(client, "Delete Transaction?", "jfc_transaction_delete");
+        break;
+      }
+      case "jfc_config_transaction_cols_new": {
+        int tid = Integer.valueOf(client.getProperty("transaction").toString());
+        synchronized(lock) {
+          Database.addTransactionColumn(tid, "T" + (Database.transactions.getCount() + 1), "");
+          client.setPanel(Panels.getPanel("jfc_config_transaction_cols", client));
+        }
+        break;
+      }
+      case "jfc_config_transaction_cols_delete": {
+        client.setProperty("arg", arg);
+        Panels.confirm(client, "Delete Column?", "jfc_transaction_cols_delete");
         break;
       }
       case "jfc_xref_view_func": {
@@ -401,6 +444,15 @@ public class Events {
       }
       case "jfc_config_sql": {
         client.setPanel(Panels.getPanel("jfc_config_sql", client));
+        break;
+      }
+      case "jfc_config_transaction": {
+        client.setPanel(Panels.getPanel("jfc_config_transaction", client));
+        break;
+      }
+      case "jfc_transaction_cols": {
+        client.setProperty("transaction", Integer.valueOf(arg));
+        client.setPanel(Panels.getPanel("jfc_config_transaction_cols", client));
         break;
       }
       case "jfc_change_password_ok": {
@@ -1556,10 +1608,10 @@ public class Events {
           return;
         }
       }
-      String current = Database.select(table, id, col, type);
+      String current = Database.select(client, table, id, col, type);
       if (current != null && current.equals(value)) return;
-      if (!Database.update(table, id, col, value, type)) {
-        String org = Database.select(table, id, col, type);
+      if (!Database.update(client, table, id, col, value, type)) {
+        String org = Database.select(client, table, id, col, type);
         tf.setText(org);
       }
     } else {
@@ -1588,7 +1640,7 @@ public class Events {
       if (table.equals("config")) {
         id = "\'" + id + "\'";
       }
-      Database.update(table, id, col, value, type);
+      Database.update(client, table, id, col, value, type);
     } else {
       context.write(tag, ta.getText());
     }
@@ -1609,7 +1661,7 @@ public class Events {
       if (table.equals("config")) {
         id = "\'" + id + "\'";
       }
-      Database.update(table, id, col, value, type);
+      Database.update(client, table, id, col, value, type);
     } else {
       context.write(tag, value);
     }
@@ -1630,7 +1682,7 @@ public class Events {
       if (table.equals("config")) {
         id = "\'" + id + "\'";
       }
-      Database.update(table, id, col, value, type);
+      Database.update(client, table, id, col, value, type);
     } else {
       String value = cb.isSelected() ? "1" : "0";
       context.write(tag, value);
@@ -1652,7 +1704,7 @@ public class Events {
       if (table.equals("config")) {
         id = "\'" + id + "\'";
       }
-      Database.update(table, id, col, value, type);
+      Database.update(client, table, id, col, value, type);
     } else {
       String value = tb.isSelected() ? "1" : "0";
       context.write(tag, value);

@@ -10,6 +10,7 @@ import java.util.*;
 import javaforce.*;
 import javaforce.db.*;
 import javaforce.controls.*;
+import javaforce.webui.WebUIClient;
 
 import jfcontrols.app.*;
 import jfcontrols.tags.*;
@@ -24,6 +25,7 @@ public class Database {
   public static TableList<CellRow> cells;
   public static Table<ControllerRow> controllers;
   public static Table<SQLRow> sqls;
+  public static Table<TransactionRow> transactions;
   public static Table<UserRow> users;
   public static TableList<ListRow> lists;
   public static Table<LogicRow> logics;
@@ -66,6 +68,8 @@ public class Database {
     controllers.load(Paths.dataPath + "/config/ctrls.dat");
     sqls = new Table<SQLRow>(() -> {return new SQLRow();});
     sqls.load(Paths.dataPath + "/config/sqls.dat");
+    transactions = new Table<TransactionRow>(() -> {return new TransactionRow();});
+    transactions.load(Paths.dataPath + "/config/transactions.dat");
     users = new Table<UserRow>(() -> {return new UserRow();});
     users.load(Paths.dataPath + "/config/users.dat");
     lists = new TableList<ListRow>(() -> {return new ListRow();});
@@ -428,6 +432,8 @@ public class Database {
     celltable.add(new CellRow(id,7,5,2,1,"textfield","opcua_port","4840").setTag("jfc_config_value_int_opcua_port"));
     celltable.add(new CellRow(id,1,6,5,1,"label","","SQL Databases"));
     celltable.add(new CellRow(id,7,6,2,1,"button","","Config").setFunc("jfc_config_sql"));
+    celltable.add(new CellRow(id,1,7,5,1,"label","","SQL Transactions"));
+    celltable.add(new CellRow(id,7,7,2,1,"button","","Config").setFunc("jfc_config_transaction"));
     celltable.add(new CellRow(id,1,10,3,1,"label","","ErrorLog"));
     celltable.add(new CellRow(id,1,11,1,1,"table","jfc_config_errors", ""));
     celltable.save();
@@ -441,9 +447,29 @@ public class Database {
     celltable.add(new CellRow(id,14,1,3,1,"label","","User"));
     celltable.add(new CellRow(id,17,1,3,1,"label","","Pass"));
     celltable.add(new CellRow(id,21,1,3,1,"button","","New").setFunc("jfc_config_sql_new"));
-    celltable.add(new CellRow(id,25,1,3,1,"button","","Save").setFunc("jfc_config_sql_save"));
     celltable.add(new CellRow(id,29,1,2,1,"link","","Help").setArg("config_sql"));
     celltable.add(new CellRow(id,2,2,0,0,"table","jfc_config_sql",""));
+    celltable.save();
+
+    id = addPanel("jfc_config_transaction", false, true);
+    celltable = addCellTable("jfc_config_transaction", id);
+    celltable.add(new CellRow(id,2,1,3,1,"label","","Name"));
+    celltable.add(new CellRow(id,5,1,3,1,"label","","SQL"));
+    celltable.add(new CellRow(id,8,1,3,1,"label","","Table"));
+    celltable.add(new CellRow(id,11,1,3,1,"label","","Interval"));
+    celltable.add(new CellRow(id,17,1,3,1,"label","","Columns"));
+    celltable.add(new CellRow(id,21,1,3,1,"button","","New").setFunc("jfc_config_transaction_new"));
+    celltable.add(new CellRow(id,29,1,2,1,"link","","Help").setArg("config_transaction"));
+    celltable.add(new CellRow(id,2,2,0,0,"table","jfc_config_transaction",""));
+    celltable.save();
+
+    id = addPanel("jfc_config_transaction_cols", false, true);
+    celltable = addCellTable("jfc_config_transaction_cols", id);
+    celltable.add(new CellRow(id,2,1,3,1,"label","","Name"));
+    celltable.add(new CellRow(id,5,1,3,1,"label","","Tag"));
+    celltable.add(new CellRow(id,21,1,3,1,"button","","New").setFunc("jfc_config_transaction_cols_new"));
+    celltable.add(new CellRow(id,29,1,2,1,"link","","Help").setArg("config_transaction_columns"));
+    celltable.add(new CellRow(id,2,2,0,0,"table","jfc_config_transaction_cols",""));
     celltable.save();
 
     id = addPanel("jfc_alarm_editor", false, true);
@@ -844,7 +870,11 @@ public class Database {
     return list;
   }
   public static Table<ListRow> getList(String name) {
-    return lists.get(name);
+    Table<ListRow> list = lists.get(name);
+    if (list == null) {
+      JFLog.log("Error:List not found:" + name);
+    }
+    return list;
   }
 
   public static void addController(int cid, String name, String ip, int type, int speed) {
@@ -916,6 +946,9 @@ public class Database {
     sqls.add(sql);
     sqls.save();
   }
+  public static SQLRow[] getSQLs() {
+    return sqls.getRows().toArray(new SQLRow[0]);
+  }
   public static void deleteSQLById(int id) {
     ArrayList<SQLRow> rows = sqls.getRows();
     int cnt = rows.size();
@@ -929,8 +962,90 @@ public class Database {
     sqls.save();
   }
   public static boolean isSQLInUse(int cid) {
+    TransactionRow[] transactions = Database.transactions.getRows().toArray(new TransactionRow[0]);
+    for(TransactionRow row : transactions) {
+      if (row.sql == cid) return true;
+    }
+    return false;
+  }
+
+  public static void addTransaction(String name, int sql, String table, String interval) {
+    TransactionRow transaction = new TransactionRow();
+    transaction.name = name;
+    transaction.sql = sql;
+    transaction.table = table;
+    transaction.setInterval(interval);
+    transactions.add(transaction);
+    transactions.save();
+  }
+  public static TransactionRow getTransactionById(int tid) {
+    ArrayList<TransactionRow> rows = transactions.getRows();
+    int cnt = rows.size();
+    for(int a=0;a<cnt;a++) {
+      TransactionRow transaction = (TransactionRow)rows.get(a);
+      if (transaction.id == tid) {
+        return transaction;
+      }
+    }
+    return null;
+  }
+  public static boolean isTransactionInUse(int cid) {
     //TODO
     return false;
+  }
+  public static void deleteTransactionById(int id) {
+    ArrayList<TransactionRow> rows = transactions.getRows();
+    int cnt = rows.size();
+    for(int a=0;a<cnt;a++) {
+      TransactionRow transaction = (TransactionRow)rows.get(a);
+      if (transaction.id == id) {
+        rows.remove(a);
+        break;
+      }
+    }
+    transactions.save();
+  }
+
+  private static int getNewTransactionColumnId(TransactionRow transaction) {
+    int id = 0;
+    SQLColumn[] cols = transaction.cols.toArray(new SQLColumn[0]);
+    for(SQLColumn col : cols) {
+      if (id <= col.id) {
+        id = col.id + 1;
+      }
+    }
+    return id;
+  }
+
+  public static void addTransactionColumn(int tid, String name, String tag) {
+    TransactionRow transaction = getTransactionById(tid);
+    SQLColumn col = new SQLColumn();
+    col.id = getNewTransactionColumnId(transaction);
+    col.name = name;
+    col.tag = tag;
+    transaction.cols.add(col);
+    transactions.save();
+  }
+  public static boolean isTransactionColumnInUse(int tid, int cid) {
+    //TODO
+    return false;
+  }
+  public static void deleteTransactionColumnById(int tid, int cid) {
+    ArrayList<TransactionRow> rows = transactions.getRows();
+    int cnt = rows.size();
+    for(int a=0;a<cnt;a++) {
+      TransactionRow transaction = (TransactionRow)rows.get(a);
+      if (transaction.id == tid) {
+        for(SQLColumn col : transaction.cols) {
+          if (col.id == cid) {
+            transaction.cols.remove(col);
+            break;
+          }
+        }
+        break;
+      }
+    }
+    transactions.save();
   }
 
   //Add Logic row : does NOT save table
@@ -1832,7 +1947,7 @@ public class Database {
     return null;
   }
 
-  public static boolean update(String tableName, String id, String col, String value, String type) {
+  public static boolean update(WebUIClient client, String tableName, String id, String col_name, String value, String type) {
     switch (tableName) {
       case "config": {
         Table<ConfigRow> table = config;
@@ -1853,7 +1968,7 @@ public class Database {
         ArrayList<ControllerRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "cid": {
             int newcid = Integer.valueOf(value);
             if (newcid == 0) return false;
@@ -1923,7 +2038,7 @@ public class Database {
         ArrayList<SQLRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               SQLRow row = (SQLRow)rows.get(a);
@@ -1991,7 +2106,97 @@ public class Database {
             break;
           }
           default: {
-            JFLog.log("Unknown sqls col:" + col);
+            JFLog.log("Unknown sqls col:" + col_name);
+            break;
+          }
+        }
+        break;
+      }
+      case "transactions": {
+        Table<TransactionRow> table = transactions;
+        ArrayList<TransactionRow> rows = table.getRows();
+        int cnt = rows.size();
+        int rowid = Integer.valueOf(id);
+        switch (col_name) {
+          case "name": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                row.name = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "sql": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                row.sql = Integer.valueOf(value);
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "table": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                row.table = value;
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          case "interval": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                row.setInterval(value);
+                table.save();
+                return true;
+              }
+            }
+            break;
+          }
+          default: {
+            JFLog.log("Unknown transaction col:" + col_name);
+            break;
+          }
+        }
+        break;
+      }
+      case "transactioncol": {
+        int tid = Integer.valueOf(client.getProperty("transaction").toString());
+        TransactionRow transaction = Database.getTransactionById(tid);
+        int rowid = Integer.valueOf(id);
+        SQLColumn col = null;
+        for(SQLColumn c : transaction.cols) {
+          if (c.id == rowid) {
+            col = c;
+            break;
+          }
+        }
+        if (col == null) {
+          JFLog.log("Transaction Column not found:" + rowid);
+          break;
+        }
+        switch (col_name) {
+          case "name": {
+            col.name = value;
+            transactions.save();
+            return true;
+          }
+          case "tag": {
+            col.tag = value;
+            transactions.save();
+            return true;
+          }
+          default: {
+            JFLog.log("Unknown transactioncol col:" + col_name);
             break;
           }
         }
@@ -2002,7 +2207,7 @@ public class Database {
         ArrayList<TagRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               TagRow row = (TagRow)rows.get(a);
@@ -2056,7 +2261,7 @@ public class Database {
         ArrayList<Table<WatchRow>> tables = tablelist.getTables();
         int cnt = tables.size();
         int tableid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               table = tables.get(a);
@@ -2079,7 +2284,7 @@ public class Database {
         String ids[] = id.split("_");
         int tableid = Integer.valueOf(ids[0]);
         int rowid = Integer.valueOf(ids[1]);
-        switch (col) {
+        switch (col_name) {
           case "tag": {
             for(int a=0;a<cnt;a++) {
               table = tables.get(a);
@@ -2105,7 +2310,7 @@ public class Database {
         ArrayList<UDT> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               UDT row = (UDT)rows.get(a);
@@ -2125,7 +2330,7 @@ public class Database {
         ArrayList<UDTMember> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               UDTMember row = (UDTMember)rows.get(a);
@@ -2167,7 +2372,7 @@ public class Database {
         ArrayList<PanelRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               PanelRow row = (PanelRow)rows.get(a);
@@ -2192,7 +2397,7 @@ public class Database {
         ArrayList<FunctionRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               FunctionRow row = (FunctionRow)rows.get(a);
@@ -2212,7 +2417,7 @@ public class Database {
         ArrayList<VisionCameraRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               VisionCameraRow row = (VisionCameraRow)rows.get(a);
@@ -2243,7 +2448,7 @@ public class Database {
         ArrayList<VisionProgramRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               VisionProgramRow row = (VisionProgramRow)rows.get(a);
@@ -2280,7 +2485,7 @@ public class Database {
         ArrayList<VisionShotRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "camera": {
             for(int a=0;a<cnt;a++) {
               VisionShotRow row = (VisionShotRow)rows.get(a);
@@ -2311,7 +2516,7 @@ public class Database {
         ArrayList<VisionAreaRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               VisionAreaRow row = (VisionAreaRow)rows.get(a);
@@ -2375,17 +2580,17 @@ public class Database {
         return false;
       }
     }
-    JFLog.log("Error:Database.update() failed for table:" + tableName + ":col=" + col + ":id=" + id);
+    JFLog.log("Error:Database.update() failed for table:" + tableName + ":col=" + col_name + ":id=" + id);
     return false;
   }
 
-  public static String select(String tableName, String id, String col, String type) {
-    if (tableName.equals("null")) {
+  public static String select(WebUIClient client, String table_name, String id, String col_name, String type) {
+    if (table_name.equals("null")) {
       JFLog.log("table == null");
       Main.trace();
       return null;
     }
-    switch (tableName) {
+    switch (table_name) {
       case "config": {
         Table<ConfigRow> table = Database.config;
         ArrayList<ConfigRow> rows = table.getRows();
@@ -2403,7 +2608,7 @@ public class Database {
         ArrayList<ControllerRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "cid": {
             for(int a=0;a<cnt;a++) {
               ControllerRow row = (ControllerRow)rows.get(a);
@@ -2457,7 +2662,7 @@ public class Database {
         ArrayList<SQLRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               SQLRow row = (SQLRow)rows.get(a);
@@ -2515,12 +2720,82 @@ public class Database {
         }
         break;
       }
+      case "transactions": {
+        Table<TransactionRow> table = transactions;
+        ArrayList<TransactionRow> rows = table.getRows();
+        int cnt = rows.size();
+        int rowid = Integer.valueOf(id);
+        switch (col_name) {
+          case "name": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.name;
+              }
+            }
+            break;
+          }
+          case "sql": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                return Integer.toString(row.sql);
+              }
+            }
+            break;
+          }
+          case "table": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.table;
+              }
+            }
+            break;
+          }
+          case "interval": {
+            for(int a=0;a<cnt;a++) {
+              TransactionRow row = (TransactionRow)rows.get(a);
+              if (row.id == rowid) {
+                return row.getInterval();
+              }
+            }
+            break;
+          }
+        }
+        break;
+      }
+      case "transactioncol": {
+        int tid = Integer.valueOf(client.getProperty("transaction").toString());
+        TransactionRow table = getTransactionById(tid);
+        int rowid = Integer.valueOf(id);
+        SQLColumn col = null;
+        for(SQLColumn c : table.cols) {
+          if (c.id == rowid) {
+            col = c;
+            break;
+          }
+        }
+        if (col == null) {
+          JFLog.log("Error:Transaction col not found:" + rowid);
+          break;
+        }
+        switch (col_name) {
+          case "name": {
+            return col.name;
+          }
+          case "tag": {
+            return col.tag;
+          }
+        }
+        break;
+      }
       case "tags": {
         Table<TagRow> table = tags;
         ArrayList<TagRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               TagRow row = (TagRow)rows.get(a);
@@ -2566,7 +2841,7 @@ public class Database {
         ArrayList<Table<WatchRow>> tables = tablelist.getTables();
         int cnt = tables.size();
         int tableid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               table = tables.get(a);
@@ -2587,7 +2862,7 @@ public class Database {
         String ids[] = id.split("_");
         int tableid = Integer.valueOf(ids[0]);
         int rowid = Integer.valueOf(ids[1]);
-        switch (col) {
+        switch (col_name) {
           case "tag": {
             for(int a=0;a<cnt;a++) {
               table = tables.get(a);
@@ -2611,7 +2886,7 @@ public class Database {
         ArrayList<UDT> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               UDT row = (UDT)rows.get(a);
@@ -2629,7 +2904,7 @@ public class Database {
         ArrayList<UDTMember> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               UDTMember row = (UDTMember)rows.get(a);
@@ -2665,7 +2940,7 @@ public class Database {
         ArrayList<PanelRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               PanelRow row = (PanelRow)rows.get(a);
@@ -2683,7 +2958,7 @@ public class Database {
         ArrayList<FunctionRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               FunctionRow row = (FunctionRow)rows.get(a);
@@ -2701,7 +2976,7 @@ public class Database {
         ArrayList<VisionCameraRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "cid": {
             for(int a=0;a<cnt;a++) {
               VisionCameraRow row = (VisionCameraRow)rows.get(a);
@@ -2737,7 +3012,7 @@ public class Database {
         ArrayList<VisionProgramRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               VisionProgramRow row = (VisionProgramRow)rows.get(a);
@@ -2764,7 +3039,7 @@ public class Database {
         ArrayList<VisionShotRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "cid": {
             for(int a=0;a<cnt;a++) {
               VisionShotRow row = (VisionShotRow)rows.get(a);
@@ -2791,7 +3066,7 @@ public class Database {
         ArrayList<VisionAreaRow> rows = table.getRows();
         int cnt = rows.size();
         int rowid = Integer.valueOf(id);
-        switch (col) {
+        switch (col_name) {
           case "name": {
             for(int a=0;a<cnt;a++) {
               VisionAreaRow row = (VisionAreaRow)rows.get(a);
@@ -2841,10 +3116,10 @@ public class Database {
         break;
       }
       default: {
-        JFLog.log("Error:Database.select():unknown table:" + tableName);
+        JFLog.log("Error:Database.select():unknown table:" + table_name);
       }
     }
-    JFLog.log("Error:Database.select():failed for table:" + tableName + ":col=" + col + ":id=" + id);
+    JFLog.log("Error:Database.select():failed for table:" + table_name + ":col=" + col_name + ":id=" + id);
     return null;
   }
 }
