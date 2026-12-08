@@ -15,6 +15,7 @@ import javaforce.net.*;
  * Not required for Linux.
  *
  * Required for Windows for IPC support over unix sockets.
+ *   - requires Win10 1803 or Windows Server 2016 or better.
  *
  * Could be implemented on Mac as well.
  *
