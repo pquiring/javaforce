@@ -1,12 +1,11 @@
 package javaforce.ipc.transport;
 
-import javaforce.api.linux.LinuxAPI;
 import java.net.*;
 import java.nio.*;
 import java.nio.channels.*;
 
 import javaforce.*;
-import javaforce.api.*;
+import javaforce.api.linux.*;
 import javaforce.ipc.*;
 
 /** DBus over Unix Socket Transport.
@@ -38,7 +37,11 @@ public class UnixSocketTransport extends DBusTransport {
       //unix:path=/run/user/$UID/bus
       path = System.getenv("DBUS_SESSION_BUS_ADDRESS");
     } else {
-      path = "unix:path=/var/run/dbus/system_bus_socket";
+      if (JF.isLinux() || JF.isMac()) {
+        path = "unix:path=/var/run/dbus/system_bus_socket";
+      } else if (JF.isWindows()) {
+        path = "windows:path=/programdata/javaforce/system_bus_socket";
+      }
       /*
       NOTE : This requires a conf file in /etc/dbus-1/system.d to own a message bus.
              Otherwise RequestName() will be denied.
@@ -61,7 +64,11 @@ public class UnixSocketTransport extends DBusTransport {
     if (debug) JFLog.log("DBus.path=" + path);
     String uid = path.split("/")[3];
     if (uid.equals("dbus")) {
-      uid = Integer.toString(LinuxAPI.getInstance().getUID());
+      if (JF.isLinux()) {
+        uid = Integer.toString(LinuxAPI.getInstance().getUID());
+      } else {
+        uid = "1000";  //TODO
+      }
     }
     if (debug) JFLog.log("UID=" + uid);
     StringBuilder sasl = new StringBuilder();

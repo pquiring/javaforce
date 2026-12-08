@@ -1,5 +1,5 @@
 /**
- * Provides Linux OS-related functions.
+ * Provides Windows OS-related functions.
  *
  */
-package javaforce.linux;
+package javaforce.windows;

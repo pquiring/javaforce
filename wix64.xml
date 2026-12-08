@@ -19,11 +19,17 @@
         <File Id="javaforce.exe" Source="javaforce.exe" />
         <File Id="jfnative64.dll" Source="jfnative64.dll" />
       </Component>
+      <Component Id="svcfiles" Guid="{F065D754-BCDD-FF42-A9A1-981C3FCA3543}" Bitness="always64">
+        <File Id="jfdbus_server.exe" Source="jfdbus-server.exe" />
+        <ServiceInstall Id="ServiceInstaller" Type="ownProcess" Name="jfDBusServer" DisplayName="jfDBusServer" Description="jf DBus Server" Start="auto" ErrorControl="normal" />
+        <ServiceControl Id="StartService" Start="install" Stop="both" Remove="uninstall" Name="jfDBusServer" Wait="yes" />
+      </Component>
     </DirectoryRef>
 
     <!-- Step 3: Tell WiX to install the files -->
     <Feature Id="MainApplication" Title="Main Application" Level="1">
       <ComponentRef Id="appfiles" />
+      <ComponentRef Id="svcfiles" />
       <ComponentGroupRef Id="JRE" />
     </Feature>
 

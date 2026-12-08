@@ -4,6 +4,7 @@ import java.util.*;
 
 import javaforce.*;
 import javaforce.ipc.transport.*;
+import javaforce.windows.*;
 
 /** DBus IPC/RPC implementation.
  *
@@ -461,6 +462,9 @@ public class DBus implements IPC {
       //Windows Pipes requires native support
       if (!JF.hasNativeSupport() && tcp_port != -1) {
         return new TCPTransport(tcp_port);
+      }
+      if (Windows.supportsUnixSockets()) {
+        return new UnixSocketTransport();
       }
       return new WinPipeTransport();
     }

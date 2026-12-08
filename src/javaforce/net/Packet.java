@@ -2,6 +2,7 @@ package javaforce.net;
 
 import java.io.*;
 import java.util.*;
+import java.nio.*;
 
 import javaforce.*;
 
@@ -86,7 +87,7 @@ public class Packet {
     return length - offset;
   }
 
-  /** Grow or shrink data buffer. */
+  /** Grow or shrink data buffer to exact length. */
   public void setLength(int new_length) {
     byte[] new_data = new byte[new_length];
     int to_copy = data.length;
@@ -98,12 +99,42 @@ public class Packet {
     length = data.length;
   }
 
+  /** Grow data buffer if required. */
+  public void minLength(int min_length) {
+    int new_length = data.length;
+    while (new_length < min_length) {
+      if (new_length < 2048) {
+        new_length = 2048;
+      } else {
+        new_length <<= 1;
+      }
+    }
+    if (new_length != data.length) {
+      setLength(new_length);
+    }
+  }
+
   /** Set Packet Endian.
    * @param value = javaforce.Endian.*
    */
   public void setEndian(byte value) {
     if (value < Endian.min || value > Endian.max) return;
     endian = value;
+  }
+
+  /** Wrap Packet in java.nio.ByteBuffer. */
+  public ByteBuffer wrap() {
+    return ByteBuffer.wrap(data);
+  }
+
+  /** Wrap Packet in java.nio.ByteBuffer. */
+  public ByteBuffer wrap(int length) {
+    return ByteBuffer.wrap(data, 0, length);
+  }
+
+  /** Wrap Packet in java.nio.ByteBuffer. */
+  public ByteBuffer wrap(int offset, int length) {
+    return ByteBuffer.wrap(data, offset, length);
   }
 
   public byte peekByte() {
