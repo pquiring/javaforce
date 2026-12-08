@@ -1,5 +1,7 @@
 package jfcontrols.tags;
 
+import java.util.*;
+
 import javaforce.controls.*;
 import javaforce.controls.opcua.*;
 import javaforce.*;
@@ -11,11 +13,22 @@ import javaforce.*;
 
 public class OPCUAService {
   private static OPCUAServer server;
+  private static ArrayList<Register> registers = new ArrayList<>();
+
+  private static class Register {
+    public String name;
+    public PLC plc;
+    public TagGroup group;
+  }
 
   public static void start() {
     OPCUAServer.debug = true;
     server = new OPCUAServer();
     server.start();
+    //register early PLCs
+    for(Register reg : registers) {
+      addPLC(reg.name, reg.plc, reg.group);
+    }
     //load all RemoteControllers
     RemoteControllers.start();
   }
@@ -36,7 +49,12 @@ public class OPCUAService {
         server.registerPLC(name, plc, group);
       }
     } else {
-      JFLog.log("OPCUAService:Error:registerPLC but server not active");
+      //delay registration until server is active
+      Register reg = new Register();
+      reg.name = name;
+      reg.plc = plc;
+      reg.group = group;
+      registers.add(reg);
     }
   }
 

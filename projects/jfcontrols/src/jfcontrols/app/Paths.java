@@ -12,6 +12,7 @@ import javaforce.*;
 public class Paths {
   public static String dataPath;
   public static String configPath;
+  public static String builtinPath;
   public static String tagsPath;
   public static String backupPath;
   public static String logsPath;
@@ -26,6 +27,7 @@ public class Paths {
       dataPath = "/var/jfcontrols";
     }
     configPath = dataPath + "/config";
+    builtinPath = dataPath + "/config/builtin";
     tagsPath = configPath + "/tags";
     logsPath = dataPath + "/logs";
     backupPath = dataPath + "/backups";
@@ -33,6 +35,7 @@ public class Paths {
     visionPath = dataPath + "/vision";
     visionImagesPath = dataPath + "/vision/images";
     new File(configPath).mkdirs();
+    new File(builtinPath).mkdirs();
     new File(tagsPath).mkdirs();
     new File(logsPath).mkdirs();
     new File(backupPath).mkdirs();

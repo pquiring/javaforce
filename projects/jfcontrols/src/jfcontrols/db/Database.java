@@ -21,7 +21,9 @@ public class Database {
   //core system
   public static Table<ConfigRow> config;
   public static TableLog<AlarmRow> alarms;
+  public static Table<PanelRow> jfc_panels;
   public static Table<PanelRow> panels;
+  public static TableList<CellRow> jfc_cells;
   public static TableList<CellRow> cells;
   public static Table<ControllerRow> controllers;
   public static Table<SQLRow> sqls;
@@ -62,8 +64,12 @@ public class Database {
     alarms = new TableLog<AlarmRow>(Paths.logsPath, () -> {return new AlarmRow();});
     panels = new Table<PanelRow>(() -> {return new PanelRow();});
     panels.load(Paths.dataPath + "/config/panels.dat");
+    jfc_panels = new Table<PanelRow>(() -> {return new PanelRow();});
+    jfc_panels.load(Paths.dataPath + "/config/builtin/panels.dat");
     cells = new TableList<CellRow>(() -> {return new CellRow();});
     cells.load(Paths.dataPath + "/config/cells");
+    jfc_cells = new TableList<CellRow>(() -> {return new CellRow();});
+    jfc_cells.load(Paths.dataPath + "/config/builtin/cells");
     controllers = new Table<ControllerRow>(() -> {return new ControllerRow();});
     controllers.load(Paths.dataPath + "/config/ctrls.dat");
     sqls = new Table<SQLRow>(() -> {return new SQLRow();});
@@ -116,19 +122,15 @@ public class Database {
     float f_Version = Float.valueOf(Version);
     if (f_cfg_version == 0.0f) {
       create();
+      create_builtin();
       create_card_system();
       create_vision_system();
     } else if (f_cfg_version < f_Version) {
-      //TODO : add upgrade functions when app reaches 1.0
-      recreate();
+      JFLog.log("Database : upgrade in progress...");
+      JF.deletePathEx(Paths.dataPath + "/config/builtin", "*.[.]dat");
+      create_builtin();
+      setConfig("Version", Version);
     }
-  }
-
-  private static void recreate() {
-    //upgrade not available - purge all and recreate
-    JFLog.log("Database : purge and recreate...");
-    JF.deletePathEx(Paths.dataPath + "/config", "*.[.]dat");
-    start();
   }
 
   public static void stop() {
@@ -167,13 +169,71 @@ public class Database {
 
   private static void create() {
     JFLog.log("Database create...");
-    Table<ListRow> list;
     addUser("admin", "admin");
     addUser("oper", "oper");
     //create default config
     setConfig("Version", Version);
     setConfig("strict_tags", "false");
     setConfig("opcua_port", "4840");
+
+    //create local controller
+    addController(0, "localhost", "127.0.0.1", 0, 0);
+
+    //create SDTs
+    int uid = IDs.uid_sys;
+    setUDTid(uid);
+    addUDT("system");
+    addUDTMember(uid, 0, "scantime", TagType.int32, 0, true);
+    addTag(0, "system", uid, 0, true);
+
+    //udtmems are created in hardware config panel
+    uid = IDs.uid_date;
+    setUDTid(uid);
+    addUDT("date");
+    addUDTMember(uid, 0, "year", TagType.int32, 0, true);
+    addUDTMember(uid, 1, "month", TagType.int32, 0, true);
+    addUDTMember(uid, 2, "day", TagType.int32, 0, true);
+    uid = IDs.uid_time;
+    setUDTid(uid);
+    addUDT("time");
+    addUDTMember(uid, 0, "hour", TagType.int32, 0, true);
+    addUDTMember(uid, 1, "minute", TagType.int32, 0, true);
+    addUDTMember(uid, 2, "second", TagType.int32, 0, true);
+    addUDTMember(uid, 3, "milli", TagType.int32, 0, true);
+    uid = IDs.uid_timer;
+    setUDTid(uid);
+    addUDT("timer");
+    addUDTMember(uid, 0, "time", TagType.int64, 0, true);
+    addUDTMember(uid, 1, "last", TagType.int64, 0, true);
+    addUDTMember(uid, 2, "run", TagType.bit, 0, true);
+    addUDTMember(uid, 3, "done", TagType.bit, 0, true);
+    addUDTMember(uid, 4, "enabled", TagType.bit, 0, true);
+
+    //create default UDTs
+    uid = IDs.uid_alarms;
+    setUDTid(uid);
+    addUDT("alarms");
+    addUDTMember(uid, 0, "text", TagType.string, 0, true);
+    addUDTMember(uid, 0, "active", TagType.bit, 0, true);
+    addUDTMember(uid, 0, "ack", TagType.bit, 0, true);
+    addUDTMember(uid, 0, "stop", TagType.bit, 0, false);
+    addUDTMember(uid, 0, "audio", TagType.int32, 0, false);
+
+    //create default user tags
+    uid = IDs.uid_alarms;
+    addTag(0, "alarms", uid, 256, true);
+
+    //insert system funcs
+    addFunction("init");  //1
+    addFunction("main");  //2
+
+    udts.setMinId(IDs.uid_user);
+  }
+
+  private static void create_builtin() {
+    //these tables can be deleted and recreated at anytime
+    Table<ListRow> list;
+
     //create lists
     list = addList("jfc_ctrl_type");
     list.add(new ListRow(0, "JFC"));
@@ -223,9 +283,6 @@ public class Database {
     list.add(new ListRow(1, "MSSQL"));
     list.add(new ListRow(2, "PostgreSQL"));
     list.save();
-
-    //create local controller
-    addController(0, "localhost", "127.0.0.1", 0, 0);
 
     //create logic blocks
     addLogic("xon", "bit");
@@ -298,51 +355,7 @@ public class Database {
     addLogic("alarm_ack_all", "alarms");
     logics.save();
 
-    //create SDTs
-    int uid = IDs.uid_sys;
-    setUDTid(uid);
-    addUDT("system");
-    addUDTMember(uid, 0, "scantime", TagType.int32, 0, true);
-    addTag(0, "system", uid, 0, true);
-
-    //udtmems are created in hardware config panel
-    uid = IDs.uid_date;
-    setUDTid(uid);
-    addUDT("date");
-    addUDTMember(uid, 0, "year", TagType.int32, 0, true);
-    addUDTMember(uid, 1, "month", TagType.int32, 0, true);
-    addUDTMember(uid, 2, "day", TagType.int32, 0, true);
-    uid = IDs.uid_time;
-    setUDTid(uid);
-    addUDT("time");
-    addUDTMember(uid, 0, "hour", TagType.int32, 0, true);
-    addUDTMember(uid, 1, "minute", TagType.int32, 0, true);
-    addUDTMember(uid, 2, "second", TagType.int32, 0, true);
-    addUDTMember(uid, 3, "milli", TagType.int32, 0, true);
-    uid = IDs.uid_timer;
-    setUDTid(uid);
-    addUDT("timer");
-    addUDTMember(uid, 0, "time", TagType.int64, 0, true);
-    addUDTMember(uid, 1, "last", TagType.int64, 0, true);
-    addUDTMember(uid, 2, "run", TagType.bit, 0, true);
-    addUDTMember(uid, 3, "done", TagType.bit, 0, true);
-    addUDTMember(uid, 4, "enabled", TagType.bit, 0, true);
-
-    //create default UDTs
-    uid = IDs.uid_alarms;
-    setUDTid(uid);
-    addUDT("alarms");
-    addUDTMember(uid, 0, "text", TagType.string, 0, true);
-    addUDTMember(uid, 0, "active", TagType.bit, 0, true);
-    addUDTMember(uid, 0, "ack", TagType.bit, 0, true);
-    addUDTMember(uid, 0, "stop", TagType.bit, 0, false);
-    addUDTMember(uid, 0, "audio", TagType.int32, 0, false);
-
-    //create default user tags
-    uid = IDs.uid_alarms;
-    addTag(0, "alarms", uid, 256, true);
-
-    //create panels
+    //create builtin panels
     int id = addPanel("jfc_login", true, true);
     Table<CellRow> celltable = addCellTable("jfc_login", id);
     celltable.add(new CellRow(id,0,0,3,1,"label", "", "Username:"));
@@ -684,12 +697,6 @@ public class Database {
 //    celltable.add(new Cell(id,0,2,0,0,"table","jfc_rung_args"));
     celltable.add(new CellRow(id,0,0,0,0,"autoscroll","jfc_rung_editor", ""));
     celltable.save();
-
-    //insert system funcs
-    addFunction("init");  //1
-    addFunction("main");  //2
-
-    udts.setMinId(IDs.uid_user);
   }
 
   private static void create_main_menu(int id) {
@@ -1228,13 +1235,23 @@ public class Database {
     panel.name = name;
     panel.popup = popup;
     panel.builtin = builtin;
-    panels.add(panel);
-    panels.save();
+    if (builtin) {
+      jfc_panels.add(panel);
+      jfc_panels.save();
+    } else {
+      panels.add(panel);
+      panels.save();
+    }
     return panel.id;
   }
 
   public static PanelRow getPanelByName(String name) {
-    ArrayList<PanelRow> rows = panels.getRows();
+    ArrayList<PanelRow> rows;
+    if (name.startsWith("jfc_")) {
+      rows = jfc_panels.getRows();
+    } else {
+      rows = panels.getRows();
+    }
     int cnt = rows.size();
     for(int a=0;a<cnt;a++) {
       PanelRow panel = (PanelRow)rows.get(a);
@@ -1245,10 +1262,16 @@ public class Database {
     return null;
   }
   public static PanelRow getPanelById(int pid) {
+    //not used for builtin panels
     return (PanelRow)panels.get(pid);
   }
   public static int getPanelIdByName(String name) {
-    ArrayList<PanelRow> rows = panels.getRows();
+    ArrayList<PanelRow> rows;
+    if (name.startsWith("jfc_")) {
+      rows = jfc_panels.getRows();
+    } else {
+      rows = panels.getRows();
+    }
     int cnt = rows.size();
     for(int a=0;a<cnt;a++) {
       PanelRow panel = (PanelRow)rows.get(a);
@@ -1259,6 +1282,7 @@ public class Database {
     return -1;
   }
   public static void deletePanelById(int id) {
+    //builtin panels are never deleted
     panels.remove(id);
     panels.save();
     Table table = getCellTableById(id);
@@ -1308,7 +1332,11 @@ public class Database {
     Table<CellRow> table = new Table<>(() -> {return new CellRow();});
     table.setName(name);
     table.setXId(pid);
-    cells.add(table);
+    if (name.startsWith("jfc_")) {
+      jfc_cells.add(table);
+    } else {
+      cells.add(table);
+    }
     table.save();
     return table;
   }
@@ -1324,6 +1352,7 @@ public class Database {
     cells.get(name).save();
   }
   public static void deleteCellTableById(int pid) {
+    //builtin cells are never deleted
     Table table = getCellTableById(pid);
     if (table != null) {
       cells.remove(table.getTableId());
@@ -1331,9 +1360,15 @@ public class Database {
   }
   public static CellRow[] getCells(String name) {
     Table<CellRow> table = cells.get(name);
+    if (name.startsWith("jfc_")) {
+      table = jfc_cells.get(name);
+    } else {
+      table = cells.get(name);
+    }
     return table.getRows().toArray(new CellRow[0]);
   }
   public static CellRow getCell(int pid, int x, int y) {
+    //builtin cells are never modified
     Table<CellRow> table = getCellTableById(pid);
     ArrayList<CellRow> rows = table.getRows();
     for(int r=0;r<rows.size();r++) {
@@ -1351,6 +1386,7 @@ public class Database {
     return null;
   }
   public static void deleteCell(int pid, int x, int y) {
+    //builtin cells are never deleted
     PanelRow panel = getPanelById(pid);
     String name = panel.name;
     Table<CellRow> table = cells.get(name);

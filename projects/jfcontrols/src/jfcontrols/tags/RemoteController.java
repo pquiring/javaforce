@@ -46,11 +46,13 @@ public class RemoteController {
       case 5: plc_type = PLCFactory.PLC_PLC4J; break;
       default: JFLog.log("Error:Controller type unknown:" + controllerType);
     }
-    group = new TagGroup(plc_type, ip);
-    group.start(delay);
-    plc = PLCFactory.create(plc_type, ip);
-    plc.setHost(ip);
-    OPCUAService.addPLC(name, plc, group);
+    if (cid != 0) {
+      group = new TagGroup(plc_type, ip);
+      group.start(delay);
+      plc = PLCFactory.create(plc_type, ip);
+      plc.setHost(ip);
+      OPCUAService.addPLC(name, plc, group);
+    }
   }
 
   public void cancel() {
