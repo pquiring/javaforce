@@ -96,21 +96,26 @@ public class Packet {
     }
     System.arraycopy(data, 0, new_data, 0, to_copy);
     data = new_data;
-    length = data.length;
+    if (offset > new_length) {
+      offset = new_length;
+    }
+    if (length > new_length) {
+      length = new_length;
+    }
   }
 
   /** Grow data buffer if required. */
   public void minLength(int min_length) {
-    int new_length = data.length;
-    while (new_length < min_length) {
-      if (new_length < 2048) {
-        new_length = 2048;
+    int length = data.length;
+    while (length < min_length) {
+      if (length < 2048) {
+        length = 2048;
       } else {
-        new_length <<= 1;
+        length <<= 1;
       }
     }
-    if (new_length != data.length) {
-      setLength(new_length);
+    if (length != data.length) {
+      setLength(length);
     }
   }
 

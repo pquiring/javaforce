@@ -232,6 +232,9 @@ public class TestIPC {
       private StringBuilder str = new StringBuilder();
       /** Returns String that grows with each call. */
       public String getString() {
+        if (str.length() >= 1024 * 1024) {
+          str.setLength(0);
+        }
         str.append("0123456789abcdef");
         return str.toString();
       }

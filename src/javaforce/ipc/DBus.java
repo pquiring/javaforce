@@ -1275,9 +1275,9 @@ public class DBus implements IPC {
     byte msg_type;
     byte msg_flags;
     byte msg_ver;
-    int msg_body_length;
+    int msg_body_size;
     int msg_serial;
-    int field_size;
+    int msg_field_size;
     ArrayList<Field> fields = new ArrayList<>();
     public void run() {
       while (transport.isAlive()) {
@@ -1321,16 +1321,22 @@ public class DBus implements IPC {
           msg_type = read_byte();
           msg_flags = read_byte();
           msg_ver = read_byte();
-          msg_body_length = read_int();
+          msg_body_size = read_int();
           msg_serial = read_int();
-          field_size = read_int();
+          msg_field_size = read_int();
 
-          int length = field_size;
+          if (debug) {
+            JFLog.log("msg_type=" + msg_type);
+            JFLog.log("fields_size=" + msg_field_size);
+            JFLog.log("body_size=" + msg_body_size);
+          }
+
+          int length = msg_field_size;
           //add padding to 8 bytes
           int padding = (8 - (length % 8)) & 0x7;
           length += padding;
           //add body length
-          length += msg_body_length;
+          length += msg_body_size;
 
           if (length > max_packet_size) {
             JFLog.log("DBus.Reader:packet too large");
@@ -1373,9 +1379,9 @@ public class DBus implements IPC {
           }
           if (debug) {
             JFLog.log("msg:" + msg_names[msg_type]);
-            JFLog.log("field_size=" + field_size);
+            JFLog.log("field_size=" + msg_field_size);
           }
-          int field_end = rpos + field_size;
+          int field_end = rpos + msg_field_size;
           while (rpos < field_end) {
             Field field = new Field();
             fields.add(field);

@@ -221,9 +221,13 @@ public class DBusServer {
           msg_ver = packet.readByte();
           msg_body_length = packet.readInt();
           msg_serial = packet.readInt();
-          int field_size = packet.readInt();
+          int fields_size = packet.readInt();
 
-          int length = field_size;
+          if (debug) {
+            JFLog.log(path + "\r\nfield_size=" + fields_size + ",body_length=" + msg_body_length);
+          }
+
+          int length = fields_size;
           //add padding to 8 bytes
           int padding = (8 - (length % 8)) & 0x7;
           length += padding;
@@ -235,7 +239,11 @@ public class DBusServer {
           }
 
           packet.reset();
-          packet.minLength(length);
+          int packet_length = 16 + length;
+          if (packet.data.length < packet_length) {
+            JFLog.log(path + "\r\nminLength:" + packet_length);
+            packet.minLength(packet_length);
+          }
 
           int to_read = length;
           int total_read = 0;
@@ -248,7 +256,7 @@ public class DBusServer {
             to_read -= read;
             packet.length += read;
           }
-          int field_end = packet.offset + field_size;
+          int field_end = packet.offset + fields_size;
 
           //read fields
           fields.clear();
@@ -282,7 +290,6 @@ public class DBusServer {
                 if (!field.sign.equals("g")) {
                   throw new Exception("field:mismatch type:g != " + field.sign);
                 }
-                if (debug) JFLog.log("field.sign@" + packet.offset);
                 field.value = read_sign();
                 break;
               case FIELD_REPLY_SERIAL:
@@ -294,9 +301,6 @@ public class DBusServer {
                 break;
               default:
                 throw new Exception("bad field:" + field.type);
-            }
-            if (debug) {
-              JFLog.log("read.field:" + field);
             }
           }
 
@@ -315,6 +319,7 @@ public class DBusServer {
           }
         }
       } catch (Exception e) {
+        JFLog.log("Exception on client:" + path);
         JFLog.log(e);
       }
       synchronized (clients_lock) {
@@ -345,7 +350,6 @@ public class DBusServer {
       String str = new String(packet.data, packet.offset, strlen);
       packet.offset += strlen;
       packet.offset++;  //null
-      if (debug) JFLog.log("read_String:" + str + "@" + start);
       return str;
     }
     private String read_sign() throws Exception {
@@ -387,6 +391,9 @@ public class DBusServer {
           }
           case FIELD_MEMBER: {
             member = field;
+            if (debug) {
+              JFLog.log("member=" + field.value.toString());
+            }
             break;
           }
         }
@@ -490,9 +497,23 @@ public class DBusServer {
       //patch fields size (excluding end of header padding to 8 bytes)
       int fields_size = packet.length - fields_start;
       if (debug) {
-        JFLog.log("fields_size=" + fields_size);
+        JFLog.log(path + "\r\nfields_size=" + fields_size);
       }
       LE.setuint32(packet.data, fields_offset, fields_size);
+
+      int length = 16 + fields_size;
+      //add padding to 8 bytes
+      int padding = (8 - (length % 8)) & 0x7;
+      length += padding;
+      //add body length
+      length += body.length;
+
+      int packet_length = 16 + length;
+      if (packet_length > packet.data.length) {
+        JFLog.log(path + "\r\nminLength:" + packet_length);
+        packet.minLength(packet_length);
+      }
+
       //append body
       walign(8);
       int body_start = packet.length;
@@ -501,13 +522,26 @@ public class DBusServer {
       //patch body size
       int body_size = packet.length - body_start;
       if (debug) {
-        JFLog.log("body_size=" + body_size);
+        JFLog.log(path + "\r\nbody_size=" + body_size);
       }
       LE.setuint32(packet.data, body_offset, body_size);
 
       //write to client
+      if (debug) {
+        JFLog.log("write=" + packet.length);
+      }
       synchronized (client_dest.write_lock) {
-        client_dest.client.write(packet.wrap(packet.length));
+        int to_write = packet.length;
+        int offset_write = 0;
+        while (to_write > 0) {
+          int write = client_dest.client.write(packet.wrap(offset_write, to_write));
+          if (debug) {
+            JFLog.log("wrote=" + write);
+          }
+          if (write <= 0) throw new Exception("write failed");
+          offset_write += write;
+          to_write -= write;
+        }
       }
     }
 
