@@ -64,6 +64,9 @@ public class DBusServer {
     public void run() {
       active = true;
       try {
+        JFLog.append(JF.getLogPath() + "/jfdbus-server.log", false);
+        JFLog.setRetention(30);
+        JFLog.log("jfDBus-Server starting...");
         if (JF.isLinux() || JF.isMac()) {
           sys_path = "/var/run/dbus/system_bus_socket";
         } else if (JF.isWindows()) {
@@ -79,6 +82,7 @@ public class DBusServer {
           threads.submit(client);
         }
         new File(sys_path).delete();
+        JFLog.log("jfDBus-Server stoping...");
       } catch (Exception e) {
         JFLog.log(e);
       }
