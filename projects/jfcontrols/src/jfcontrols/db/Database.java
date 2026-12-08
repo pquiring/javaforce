@@ -479,7 +479,8 @@ public class Database {
     id = addPanel("jfc_config_transaction_cols", false, true);
     celltable = addCellTable("jfc_config_transaction_cols", id);
     celltable.add(new CellRow(id,2,1,3,1,"label","","Name"));
-    celltable.add(new CellRow(id,5,1,3,1,"label","","Tag"));
+    celltable.add(new CellRow(id,5,1,3,1,"label","","Ctrl"));
+    celltable.add(new CellRow(id,8,1,3,1,"label","","Tag"));
     celltable.add(new CellRow(id,21,1,3,1,"button","","New").setFunc("jfc_config_transaction_cols_new"));
     celltable.add(new CellRow(id,29,1,2,1,"link","","Help").setArg("config_transaction_columns"));
     celltable.add(new CellRow(id,2,2,0,0,"table","jfc_config_transaction_cols",""));
@@ -895,6 +896,9 @@ public class Database {
     controllers.save();
     RemoteControllers.getController(cid);
   }
+  public static ControllerRow[] getControllers() {
+    return controllers.getRows().toArray(new ControllerRow[0]);
+  }
   public static int getControllerCID(int id) {
     ArrayList<ControllerRow> rows = controllers.getRows();
     int cnt = rows.size();
@@ -956,6 +960,37 @@ public class Database {
   public static SQLRow[] getSQLs() {
     return sqls.getRows().toArray(new SQLRow[0]);
   }
+  public static SQLRow getSQLById(int id) {
+    SQLRow[] rows = getSQLs();
+    for(SQLRow row : rows) {
+      if (row.id == id) return row;
+    }
+    return null;
+  }
+  public static SQL createSQL(int id) {
+    SQLRow cfg = getSQLById(id);
+    String driver = null;
+    String connect = null;
+    switch (cfg.driver) {
+      case 1:
+        driver = SQL.mySQL;
+        connect = "jdbc:mysql://" + cfg.user + ":" + cfg.pass + "@" + cfg.server + ":3306/" + cfg.database;
+        break;
+      case 2:
+        driver = SQL.msSQL;
+        connect = "jdbc:sqlserver://" + cfg.server + ":1433;databaseName=" + cfg.database + ";user=" + cfg.user + ";password=" + cfg.pass;
+        break;
+      case 3:
+        driver = SQL.postgreSQL;
+        connect = "jdbc:sqlserver://" + cfg.server + ":5432;databaseName=" + cfg.database + ";user=" + cfg.user + ";password=" + cfg.pass;
+        break;
+    }
+    SQL sql = new SQL();
+    if (!sql.connect(driver, connect)) {
+      JFLog.log("SQL Connection Failed:" + driver + ":" + cfg.server);
+    }
+    return sql;
+  }
   public static void deleteSQLById(int id) {
     ArrayList<SQLRow> rows = sqls.getRows();
     int cnt = rows.size();
@@ -984,6 +1019,9 @@ public class Database {
     transaction.setInterval(interval);
     transactions.add(transaction);
     transactions.save();
+  }
+  public static TransactionRow[] getTransactions() {
+    return transactions.getRows().toArray(new TransactionRow[0]);
   }
   public static TransactionRow getTransactionById(int tid) {
     ArrayList<TransactionRow> rows = transactions.getRows();
@@ -2226,6 +2264,11 @@ public class Database {
             transactions.save();
             return true;
           }
+          case "cid": {
+            col.cid = Integer.valueOf(value);
+            transactions.save();
+            return true;
+          }
           case "tag": {
             col.tag = value;
             transactions.save();
@@ -2819,6 +2862,9 @@ public class Database {
         switch (col_name) {
           case "name": {
             return col.name;
+          }
+          case "cid": {
+            return Integer.toString(col.cid);
           }
           case "tag": {
             return col.tag;

@@ -17,6 +17,7 @@ import jfcontrols.panels.*;
 import jfcontrols.functions.*;
 import jfcontrols.db.*;
 import jfcontrols.tags.*;
+import jfcontrols.sql.*;
 
 public class Main implements WebUIHandler {
 
@@ -52,6 +53,8 @@ public class Main implements WebUIHandler {
     try { APIService.main(); } catch (Exception e) {JFLog.log(e);}
     //start OPC UA server
     try { OPCUAService.start(); } catch (Exception e) {JFLog.log(e);}
+    //start Transactions
+    try { Transactions.start(); } catch (Exception e) {JFLog.log(e);}
     //init https keys
     try { initSecureWebKeys(); } catch (Exception e) {JFLog.log(e);}
     //start webui server

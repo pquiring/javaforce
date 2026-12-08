@@ -33,4 +33,12 @@ public class TransactionRow extends javaforce.db.Row {
     }
     secs = Integer.valueOf(parts[count-1]);
   }
+
+  public int getIntervalSeconds() {
+    int total = 0;
+    total += hours * 60 * 60;
+    total += mins * 60;
+    total += secs;
+    return total;
+  }
 }

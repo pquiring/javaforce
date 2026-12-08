@@ -360,8 +360,9 @@ public class Events {
       }
       case "jfc_config_transaction_cols_new": {
         int tid = Integer.valueOf(client.getProperty("transaction").toString());
+        TransactionRow transaction = Database.getTransactionById(tid);
         synchronized(lock) {
-          Database.addTransactionColumn(tid, "T" + (Database.transactions.getCount() + 1), "");
+          Database.addTransactionColumn(tid, "T" + (transaction.cols.size() + 1), "");
           client.setPanel(Panels.getPanel("jfc_config_transaction_cols", client));
         }
         break;

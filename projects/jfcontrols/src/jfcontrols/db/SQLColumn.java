@@ -11,6 +11,7 @@ public class SQLColumn implements Serializable {
   public static final long serialVersionUID = 1L;
 
   public int id;
-  public String name;
-  public String tag;
+  public String name;  //column name
+  public int cid;  //controller
+  public String tag;  //PLC tag
 }
