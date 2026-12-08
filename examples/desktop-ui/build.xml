@@ -2,6 +2,7 @@
   <description>test</description>
   <!-- set global properties for this build -->
   <property name="app" value="desktop"/>
+  <property name="apptype" value="window"/>
   <property name="home" location="../.."/>
   <property name="src" location="src"/>
   <property name="build" location="classes"/>
@@ -25,6 +26,10 @@
   <target name="jar" depends="compile" description="build jar file">
     <!-- Build jar file from class files -->
     <jar destfile="desktop.jar" includes="**/*.class" basedir="${build}"/>
+  </target>
+
+  <target name="install" description="install files for linux">
+    <copy file="${app}.jar" todir="/usr/share/java"/>
   </target>
 
   <target name="clean" description="deletes compiled files">

@@ -1,0 +1,3 @@
+/usr/share/java/service.jar
+/usr/bin/service
+/lib/systemd/system/server.service

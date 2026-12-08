@@ -2,7 +2,7 @@
   <description>test</description>
   <!-- set global properties for this build -->
   <property name="app" value="service"/>
-  <property name="apptype" value="s"/>
+  <property name="apptype" value="service"/>
   <property name="home" location="../.."/>
   <property name="src" location="src"/>
   <property name="build" location="classes"/>
@@ -26,6 +26,11 @@
   <target name="jar" depends="compile" description="build jar file">
     <!-- Build jar file from class files -->
     <jar destfile="service.jar" includes="**/*.class" basedir="${build}"/>
+  </target>
+
+  <target name="install" description="install files for linux">
+    <copy file="${app}.jar" todir="/usr/share/java"/>
+    <copy file="${app}.service" todir="/lib/systemd/system"/>
   </target>
 
   <target name="clean" description="deletes compiled files">

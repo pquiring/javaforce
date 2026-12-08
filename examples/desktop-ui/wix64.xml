@@ -1,0 +1,47 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package UpgradeCode="{3BC3E9D6-8729-4764-975C-02F7CEC01FCB}" Version="0.1" Language="1033" Name="Desktop" Manufacturer="Peter Quiring">
+    <Media Id="1" Cabinet="files.cab" EmbedCab="yes" />
+    <UIRef Id="WixUI_Minimal" />
+    <MajorUpgrade DowngradeErrorMessage="A later version of [ProductName] is already installed. Setup will now exit."/>
+
+    <Icon Id="icon.ico" SourceFile="Desktop.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="icon.ico"/>
+
+    <!-- Step 1: Define the directory structure -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="APPLICATIONROOTDIRECTORY" Name="jfexample-desktop" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+<!-- Use the following if you want Shortcut in its own folder -->
+<!--        <Directory Id="ApplicationProgramsFolder" Name="jfDesktop-UI"/> -->
+    </StandardDirectory>
+
+    <!-- Step 2: Add files to your installer package -->
+    <DirectoryRef Id="APPLICATIONROOTDIRECTORY">
+      <Component Id="appfiles" Guid="{2114C3EB-9484-6B6A-14A0-A2EC338F33C9}">
+        <File Id="Desktop.exe" Source="Desktop.exe" KeyPath="yes"/>
+        <File Id="javaforce.jar" Source="javaforce.jar"/>
+        <File Id="mssqljdbc.jar" Source="mssql-jdbc.jar"/>
+        <File Id="desktop.jar" Source="desktop.jar"/>
+      </Component>
+    </DirectoryRef>
+
+    <!-- Step 2b: Add the shortcut to your installer package -->
+<!-- Change Id to ApplicationProgramsFolder if you want Shortcut in its own folder -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="ApplicationShortcut" Guid="{320830C8-8402-71DC-A1D7-89AE6EF81568}">
+        <Shortcut Id="ApplicationStartMenuShortcut" Name="jfDesktop-UI" Description="Desktop-UI" Target="[APPLICATIONROOTDIRECTORY]desktop.exe" WorkingDirectory="APPLICATIONROOTDIRECTORY" />
+<!-- Use the following if you want Shortcut in its own folder -->
+<!--        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/> -->
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\jfDesktop" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <!-- Step 3: Tell WiX to install the files -->
+    <Feature Id="MainApplication" Title="Main Application" Level="1">
+      <ComponentRef Id="appfiles" />
+      <ComponentRef Id="ApplicationShortcut" />
+      <ComponentGroupRef Id="JRE" />
+    </Feature>
+  </Package>
+</Wix>
