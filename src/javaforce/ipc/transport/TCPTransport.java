@@ -148,8 +148,6 @@ public class TCPTransport extends DBusTransport {
     }
   }
 
-  public void reconnect() {}
-
   public boolean isAlive() {
     return active;
   }

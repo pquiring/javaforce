@@ -12,8 +12,6 @@ public abstract class DBusTransport {
   public abstract boolean disconnect();
   public abstract int read(byte[] data, int offset, int length);
   public abstract boolean write(String name, byte[] data, int offset, int length);
-  /** reconnect must be called after a complete message is read. */
-  public abstract void reconnect();
   public abstract boolean isAlive();
   public abstract String getBusName();
 

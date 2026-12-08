@@ -151,8 +151,6 @@ public class UnixSocketTransport extends DBusTransport {
     }
   }
 
-  public void reconnect() {}
-
   public boolean isAlive() {
     return client != null;
   }

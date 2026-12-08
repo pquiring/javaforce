@@ -453,21 +453,10 @@ public class DBus implements IPC {
 
   /** Create transport suitable for OS. */
   public static DBusTransport createTransport() {
-    if (JF.isUnix()) {
-      if (JF.isMac() && tcp_port != -1) {
-        return new TCPTransport(tcp_port);
-      }
-      return new UnixSocketTransport();
-    } else {
-      //Windows Pipes requires native support
-      if (!JF.hasNativeSupport() && tcp_port != -1) {
-        return new TCPTransport(tcp_port);
-      }
-      if (Windows.supportsUnixSockets()) {
-        return new UnixSocketTransport();
-      }
-      return new WinPipeTransport();
+    if (tcp_port != -1) {
+      return new TCPTransport(tcp_port);
     }
+    return new UnixSocketTransport();
   }
 
   /** Create a client end point with system provided name.
@@ -1378,7 +1367,6 @@ public class DBus implements IPC {
               left -= read;
             }
           }
-          transport.reconnect();
           rpos = 0;
           if (debug) {
             JFLog.log("packet.fields+body=", rpkt, 0, rpkt_len);
