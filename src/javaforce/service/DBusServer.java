@@ -71,7 +71,8 @@ public class DBusServer {
         if (JF.isLinux() || JF.isMac()) {
           sys_path = "/var/run/dbus/system_bus_socket";
         } else if (JF.isWindows()) {
-          sys_path = "/programdata/javaforce/system_bus_socket";
+          String programdata = System.getenv("ProgramData").replaceAll("\\\\", "/");
+          sys_path = programdata + "/javaforce/system_bus_socket";
         }
         new File(sys_path).delete();
         UnixDomainSocketAddress addr = UnixDomainSocketAddress.of(sys_path);

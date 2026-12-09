@@ -40,7 +40,8 @@ public class UnixSocketTransport extends DBusTransport {
       if (JF.isLinux() || JF.isMac()) {
         path = "unix:path=/var/run/dbus/system_bus_socket";
       } else if (JF.isWindows()) {
-        path = "windows:path=/programdata/javaforce/system_bus_socket";
+        String programdata = System.getenv("ProgramData").replaceAll("\\\\", "/");
+        path = "windows:path=" + programdata + "/javaforce/system_bus_socket";
       }
       /*
       NOTE : This requires a conf file in /etc/dbus-1/system.d to own a message bus.
