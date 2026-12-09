@@ -358,25 +358,35 @@
       <arg value="SpeexAPI"/>
     </java>
     <java classpath="${home}/utils.jar" classname="javaforce.ffm.GenFFM" fork="true" jvm="${user.home}/bin/jfexec">
-      <arg value="javaforce.api.GPIOAPI"/>
-      <arg value="src/javaforce/ffm/GPIOFFM.java"/>
-      <arg value="api"/>
-      <arg value="implements"/>
-      <arg value="GPIOAPI"/>
-    </java>
-    <java classpath="${home}/utils.jar" classname="javaforce.ffm.GenFFM" fork="true" jvm="${user.home}/bin/jfexec">
-      <arg value="javaforce.api.I2CAPI"/>
-      <arg value="src/javaforce/ffm/I2CFFM.java"/>
-      <arg value="api"/>
-      <arg value="implements"/>
-      <arg value="I2CAPI"/>
-    </java>
-    <java classpath="${home}/utils.jar" classname="javaforce.ffm.GenFFM" fork="true" jvm="${user.home}/bin/jfexec">
       <arg value="javaforce.api.UIAPI"/>
       <arg value="src/javaforce/ffm/UIFFM.java"/>
       <arg value="api,ui"/>
       <arg value="implements"/>
       <arg value="UIAPI"/>
+    </java>
+
+    <!-- Raspberry PI IO APIs -->
+
+    <java classpath="${home}/utils.jar" classname="javaforce.ffm.GenFFM" fork="true" jvm="${user.home}/bin/jfexec">
+      <arg value="javaforce.api.pi.GPIOAPI"/>
+      <arg value="src/javaforce/ffm/GPIOFFM.java"/>
+      <arg value="api.pi"/>
+      <arg value="implements"/>
+      <arg value="GPIOAPI"/>
+    </java>
+    <java classpath="${home}/utils.jar" classname="javaforce.ffm.GenFFM" fork="true" jvm="${user.home}/bin/jfexec">
+      <arg value="javaforce.api.pi.I2CAPI"/>
+      <arg value="src/javaforce/ffm/I2CFFM.java"/>
+      <arg value="api.pi"/>
+      <arg value="implements"/>
+      <arg value="I2CAPI"/>
+    </java>
+    <java classpath="${home}/utils.jar" classname="javaforce.ffm.GenFFM" fork="true" jvm="${user.home}/bin/jfexec">
+      <arg value="javaforce.api.pi.SPIAPI"/>
+      <arg value="src/javaforce/ffm/SPIFFM.java"/>
+      <arg value="api.pi"/>
+      <arg value="implements"/>
+      <arg value="SPIAPI"/>
     </java>
 
     <!-- Linux APIs -->

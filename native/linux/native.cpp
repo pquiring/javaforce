@@ -49,6 +49,7 @@ static bool debug = false;
 #ifdef __RASPBERRY_PI__
   #include "gpio.c"
   #include "i2c.c"
+  #include "spi.c"
 #endif
 
 #ifdef __GNUC__

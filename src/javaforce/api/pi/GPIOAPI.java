@@ -1,8 +1,8 @@
-package javaforce.api;
+package javaforce.api.pi;
 
 import javaforce.ffm.*;
 
-/** GPIO native API.
+/** Raspberry PI GPIO native API.
  *
  * @author pquiring
  */
