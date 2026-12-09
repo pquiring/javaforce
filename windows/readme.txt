@@ -8,3 +8,5 @@ To install packages:
 
 Notes:
   - Windows 11 or Windows Server 2025 is supported
+
+Packages are also available on sourceforge.net.
