@@ -48,10 +48,10 @@ jboolean spiWriteRead(jbyte* buf, jint bufsiz)
   if (bufsiz > 32) return JNI_FALSE;
 
   struct spi_ioc_transfer tr = {
-    .tx_buf = (unsigned long)spi_tx,
-    .rx_buf = (unsigned long)buf,
-    .len = (__u32)bufsiz,
-    .speed_hz = (__u32)spi_speed,
+    .tx_buf = (uintptr_t)spi_tx,
+    .rx_buf = (uintptr_t)spi_rx,
+    .len = (uint32_t)bufsiz,
+    .speed_hz = (uint32_t)spi_speed,
     .delay_usecs = 0,
     .bits_per_word = spi_bits,
   };
