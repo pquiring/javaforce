@@ -1,6 +1,11 @@
 ChangeLog
 =========
 
+Dec 9, 2026 : v0.11 released
+  - new : OPCUA Server port configurable
+  - new : SQL Databases
+  - new : SQL Transactions
+
 Dec 3, 2026 : v0.10 released
   - new : added OPCUA Server (port 4840)
 

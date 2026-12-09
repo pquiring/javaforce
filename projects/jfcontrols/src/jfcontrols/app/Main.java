@@ -21,7 +21,7 @@ import jfcontrols.sql.*;
 
 public class Main implements WebUIHandler {
 
-  public static String version = "0.10";
+  public static String version = "0.11";
   public static ClassLoader loader;
   public static boolean debug = false;
   public static boolean debug_scantime = false;
