@@ -1,7 +1,7 @@
 JavaForce SDK
 =============
 
-Version 124.0
+Version 125.0
 
 Description
 ===========
@@ -49,7 +49,7 @@ Before checking out the source make sure to configure line endings:
 Checkout Javaforce and a specific version:
   git clone http://github.com/pquiring/javaforce
   cd javaforce
-  git checkout tags/124.0
+  git checkout tags/125.0
   ant get-jars
   ant
 Next build the native loaders.

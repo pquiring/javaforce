@@ -28,7 +28,7 @@ public class JF {
 
   /** Returns JavaForce version as a String. */
   public static String getVersion() {
-    return "124.0";
+    return "125.0";
   }
 
   /** Returns JavaForce min native version as a String. */

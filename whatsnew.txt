@@ -1,5 +1,17 @@
 What's new...
 
+Dec 9/2026 : JF/125.0
+  - new : added DBusServer for Windows
+    - DBus/IPC can now use unix sockets on Windows instead of pipes
+    - support for DBus over WinPipesTransport has been removed
+    - requires Win10 1803 / WinServer 2016 or better
+    - the javaforce*.msi installer includes the DBusServer
+      - available on javaforce.sf.net
+  - jfControls/0.11
+    - OPC-UA improvements (port configurable)
+    - SQL databases
+    - SQL transactions
+
 Dec 3/2026 : JF/124.0
   - new : added OPC-UA Client and Server
     - see javaforce.controls.opcua.*

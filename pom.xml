@@ -7,7 +7,7 @@
 
   <groupId>io.github.pquiring</groupId>
   <artifactId>javaforce</artifactId>
-  <version>124.0</version>
+  <version>125.0</version>
 
   <scm>
     <url>https://github.com/pquiring/javaforce</url>
