@@ -179,6 +179,7 @@ WIP
 ---
 The following components are WIP and not working yet:
   - Wayland (javaforce.linux.wl)
+  - SNI (StatusNotifierItem)
   - Bluetooth
   - RDP
 
