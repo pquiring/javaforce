@@ -6,7 +6,9 @@ import java.nio.*;
 
 import javaforce.*;
 
-/** Ethernet Packet
+/** Ethernet Packet.
+ *
+ * Supports read/write operations in little or big byte orders.
  *
  * @author pquiring
  */
@@ -44,11 +46,11 @@ public class Packet {
   }
   /** Packet data. */
   public byte[] data;
-  /** Packet offset. */
+  /** Packet offset. Read/write position. */
   public int offset;
-  /** Packet length. */
+  /** Packet length. How much data is in buffer (write length). */
   public int length;
-  /** Packet Endian (default = B)
+  /** Packet Byte Order (default = B)
    * @see javaforce.Endian
    */
   public byte endian = Endian.B;
@@ -87,8 +89,15 @@ public class Packet {
     return length - offset;
   }
 
-  /** Grow or shrink data buffer to exact length. */
-  public void setLength(int new_length) {
+  /** Grow or shrink data buffer to exact length.
+   *
+   * Data contents are preserved unless truncated.
+   *
+   * @param new_length = size of buffer
+   * @param update_write_length = update write length to new buffer length
+   *   write length is the amount of bytes stored in the buffer.
+   */
+  public void setLength(int new_length, boolean update_write_length) {
     byte[] new_data = new byte[new_length];
     int to_copy = data.length;
     if (data.length > new_data.length) {
@@ -96,6 +105,9 @@ public class Packet {
     }
     System.arraycopy(data, 0, new_data, 0, to_copy);
     data = new_data;
+    if (update_write_length) {
+      length = new_length;
+    }
     if (offset > new_length) {
       offset = new_length;
     }
@@ -104,18 +116,21 @@ public class Packet {
     }
   }
 
-  /** Grow data buffer if required. */
+  /** Grow data buffer if required to at least min_length.
+   *
+   * offset and length are not changed.
+   */
   public void minLength(int min_length) {
-    int length = data.length;
-    while (length < min_length) {
-      if (length < 2048) {
-        length = 2048;
+    int data_length = data.length;
+    while (data_length < min_length) {
+      if (data_length < 2048) {
+        data_length = 2048;
       } else {
-        length <<= 1;
+        data_length <<= 1;
       }
     }
-    if (length != data.length) {
-      setLength(length);
+    if (data_length != data.length) {
+      setLength(data_length, false);
     }
   }
 

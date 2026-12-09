@@ -27,14 +27,14 @@ public class OPCUA {
     if (cmd.length() != 3) throw new Exception("OPCUA.write_header:invalid cmd");
     packet.writeString(cmd);
     packet.writeByte((byte)'F');
-    packet.writeInt(packet.offset);  //need to patch later
+    packet.writeInt(-1);  //patch later, see patch_header_length()
   }
 
   public void write_header(Packet packet, String cmd, int channel_id, int token_id, int seq_num, int req_id) throws Exception {
     if (cmd.length() != 3) throw new Exception("OPCUA.write_header:invalid cmd");
     packet.writeString(cmd);
     packet.writeByte((byte)'F');
-    packet.writeInt(packet.length);
+    packet.writeInt(-1);  //patch later, see patch_header_length()
     packet.writeInt(channel_id);
     packet.writeInt(token_id);
     packet.writeInt(seq_num);
@@ -66,7 +66,7 @@ public class OPCUA {
     String msg_type = packet.readString(3);
     char chunk_type = (char)packet.readByte();
     int len = packet.readInt();
-    packet.setLength(len);
+    packet.setLength(len, true);
     len -= 8;  //exclude header
     read_packet(is, packet, 8, len);
     packet.offset = 8;  //start read after header
