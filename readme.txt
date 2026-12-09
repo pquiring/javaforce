@@ -188,6 +188,7 @@ Requirements
   - Apache Ant 1.10+
   - Linux : gcc
   - Windows : VC++, wixtoolset 4+
+    - Win10 1803 / WinServer 2016 or better
   - Mac : gcc (Xcode)
   - FFmpeg 7.1+
   - glfw 3.5.1 (OpenGL/Vulkan support)
