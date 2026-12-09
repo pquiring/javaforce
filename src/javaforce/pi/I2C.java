@@ -1,7 +1,6 @@
 package javaforce.pi;
 
-import javaforce.api.pi.I2CAPI;
-import javaforce.api.*;
+import javaforce.api.pi.*;
 import javaforce.ffm.*;
 
 /** I2C.

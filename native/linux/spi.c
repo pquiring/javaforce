@@ -46,6 +46,7 @@ jboolean spiClose() {
 jboolean spiWriteRead(jbyte* buf, jint bufsiz)
 {
   if (bufsiz > 32) return JNI_FALSE;
+
   struct spi_ioc_transfer tr = {
     .tx_buf = (unsigned long)spi_tx,
     .rx_buf = (unsigned long)buf,
@@ -54,6 +55,8 @@ jboolean spiWriteRead(jbyte* buf, jint bufsiz)
     .delay_usecs = 0,
     .bits_per_word = spi_bits,
   };
+
+  //copy buf to tx
   memcpy(spi_tx, buf, bufsiz);
 
   if (ioctl(file_spi, SPI_IOC_MESSAGE(1), &tr) < 1) {
@@ -61,6 +64,9 @@ jboolean spiWriteRead(jbyte* buf, jint bufsiz)
     close(file_spi);
     return JNI_FALSE;
   }
+
+  //copy rx to buf
+  memcpy(buf, spi_rx, bufsiz);
 
   return JNI_TRUE;
 }
