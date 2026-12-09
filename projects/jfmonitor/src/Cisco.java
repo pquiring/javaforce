@@ -571,6 +571,28 @@ public class Cisco {
     }
     return ok;
   }
+  public boolean clearARP(Device device) {
+    SSH ssh = new SSH();
+    SSH.Options options = new SSH.Options();
+    options.username = device.hardware.user;
+    options.password = device.hardware.pass;
+    String cmds = "clear ip cache";
+    String ip = device.getip();
+    if (ip == null) return false;
+    if (debug) {
+      JFLog.log("clearARP:" + cmds);
+      return true;
+    }
+    if (!ssh.connect(ip, 22, options)) return false;
+    String result = ssh.script(cmds.split(";"));
+    ssh.disconnect();
+    if (result == null) return false;
+    boolean ok = result.indexOf('%') == -1;
+    if (!ok) {
+      JFLog.log("Error:" + result);
+    }
+    return ok;
+  }
   public boolean saveConfig(Device device) {
     SSH ssh = new SSH();
     SSH.Options options = new SSH.Options();

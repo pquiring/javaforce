@@ -572,6 +572,15 @@ public class Device implements Serializable, Comparable<Device>, Cloneable {
     return "-1";
   }
 
+  public boolean clearARP() {
+    switch (type) {
+      case TYPE_CISCO:
+        Cisco cisco = new Cisco();
+        return cisco.clearARP(this);
+    }
+    return false;
+  }
+
   public boolean saveConfig() {
     switch (type) {
       case TYPE_CISCO:

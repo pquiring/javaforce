@@ -2263,6 +2263,8 @@ public class ConfigService implements WebUIHandler {
       tools.add(removeGroup);
       Button routing = new Button("Routing");
       tools.add(routing);
+      Button clear = new Button("Clear ARP");
+      tools.add(clear);
       Button cli = new Button("CLI");
       tools.add(cli);
       Button save = new Button("Save");
@@ -2462,6 +2464,24 @@ public class ConfigService implements WebUIHandler {
         ui.term_term.setup(ip, 22, hw.user, hw.pass);
         ui.term_term.connect();
         ui.term_popup.setVisible(true);
+      });
+
+      clear.addClickListener((me, cmp) -> {
+        Task task = new Task("Clear ARP Cache", ui.getUser(), ui.client.getClientHost()) {
+          public void doTask() {
+            try {
+              if (device.clearARP()) {
+                setResult("Completed", true);
+              } else {
+                setResult("Failed", false);
+              }
+            } catch (Exception e) {
+              setResult("Error:" + getAction() + " failed, check logs.", false);
+              JFLog.log(e);
+            }
+          }
+        };
+        Tasks.tasks.addTask(ui.tasks, task);
       });
 
       save.addClickListener((me, cmp) -> {
