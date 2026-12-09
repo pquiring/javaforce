@@ -1,3 +1,6 @@
+Dec 9, 2026 : v0.28 released
+  - new : added 'Clear ARP' button
+
 Jul 7, 2026 : v0.27 released
   - fix : Native API fixes
 
