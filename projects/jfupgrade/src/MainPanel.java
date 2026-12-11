@@ -279,7 +279,7 @@ public class MainPanel extends javax.swing.JPanel {
     boolean installing = false, updating = false;
     for(int a=0;a<end;a++) {
       if (lns[a].length() == 0) continue;
-      if (lns[a].startsWith("Installing:")) {installing = true; continue;} //these are dependancies to updates (ignored)
+      if (lns[a].startsWith("Installing:")) {installing = true; continue;} //these are dependencies to updates (ignored)
       if (lns[a].startsWith("Installing for dependencies:")) {installing = true; continue;} //these are dependancies to updates (ignored)
       if (lns[a].startsWith("Updating:")) {updating = true; continue;}
       if (lns[a].startsWith("Transaction Summary")) break;
