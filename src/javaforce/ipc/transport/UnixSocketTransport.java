@@ -110,6 +110,9 @@ public class UnixSocketTransport extends DBusTransport {
       return true;
     } catch (Exception e) {
       JFLog.log(e);
+      if (JF.isWindows()) {
+        JFLog.log("NOTE:Check file permissions on %ProgramData%\\JavaForce for " + System.getProperty("user.name"));
+      }
       try {client.close();} catch (Exception e2) {}
       client = null;
       return false;
