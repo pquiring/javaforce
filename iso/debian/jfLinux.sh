@@ -12,21 +12,21 @@
 
 ARCH=amd64
 
-cp /etc/lsb-release /tmp
-chmod +x /tmp/lsb-release
-. /tmp/lsb-release
-rm /tmp/lsb-release
-RELEASE=$DISTRIB_CODENAME
-VERSION=$DISTRIB_RELEASE
+cp /etc/os-release /tmp
+chmod +x /tmp/os-release
+. /tmp/os-release
+rm /tmp/os-release
+RELEASE=${VERSION_CODENAME//\"/}
+VERSION=${VERSION_ID//\"/}
 
 IMAGE_LABEL="jfLinux \(u$VERSION\) $ARCH"
 
-if [ ! -x /usr/bin/jfr ]; then
+if [ ! -x /usr/bin/findreplace ]; then
   echo Please install JavaForce!
   exit
 fi
 
-jfr RELEASE $RELEASE default.sources.list
+findreplace RELEASE $RELEASE default.sources.list
 
 if [ ! -x /usr/sbin/debootstrap ]; then
   sudo apt-get install --yes debootstrap

@@ -12,12 +12,14 @@ import javaforce.net.*;
 
 /** DBus Server.
  *
- * Not required for Linux.
+ * Linux : Not required (already present)
  *
- * Required for Windows for IPC support over unix sockets.
+ * Windows : Required for IPC support over unix sockets.
  *   - requires Win10 1803 or Windows Server 2016 or better.
+ *   - process account requires read/write access to %ProgramData%\JavaForce
+ *     or you'll get connection failures
  *
- * Could be implemented on Mac as well.
+ * MacOS : could be implemented.
  *
  * Notes:
  *  - does not support user session servers
