@@ -23,7 +23,6 @@ import javaforce.net.*;
  *
  * Notes:
  *  - does not support user session servers
- *  - does not support signals (yet)
  *
  * @author pquiring
  */
@@ -37,6 +36,8 @@ public class DBusServer {
   private boolean active;
   private Object clients_lock = new Object();
   private ArrayList<Client> clients = new ArrayList<>();
+  private Object watches_lock = new Object();
+  private ArrayList<Watch> watches = new ArrayList<>();
   private Object r_lock = new Object();
   private Random r = new Random();
 
@@ -314,9 +315,9 @@ public class DBusServer {
 
           //process msg
           switch (msg_type) {
-            case MSG_CALL: msg_call(); break;
-            case MSG_RETURN: msg_call(); break;
-            case MSG_ERROR: msg_call(); break;
+            case MSG_CALL: msg_call(null); break;
+            case MSG_RETURN: msg_call(null); break;
+            case MSG_ERROR: msg_call(null); break;
             case MSG_SIGNAL: msg_signal(); break;
             default: throw new Exception("Unknown msg:" + msg_type);
           }
@@ -378,7 +379,7 @@ public class DBusServer {
       packet.writeString(sign);
       packet.writeByte((byte)0);  //null
     }
-    private void msg_call() throws Exception {
+    private void msg_call(Client client_dest) throws Exception {
       Field dest = null;
       Field sign = null;
       Field member = null;
@@ -408,12 +409,12 @@ public class DBusServer {
       sender.value = path;
       fields.add(sender);
       String dest_str = dest.value.toString();
-      Client client_dest = null;
+      Field reply = null;
       if (dest_str.equals(DBusMessageBus)) {
         //server acts as DBusMessageBus
         sender.value = sys_path;
         client_dest = this;
-        Field reply = new Field();
+        reply = new Field();
         reply.type = FIELD_REPLY_SERIAL;
         reply.sign = "u";
         reply.value = msg_serial;
@@ -428,11 +429,13 @@ public class DBusServer {
             case "Hello": {
               msg_type = MSG_RETURN;
               //Hello has no arguments so field SIGNATURE MUST be omitted
-              sign = new Field();
-              sign.type = FIELD_SIGNATURE;
-              sign.sign = "g";
-              sign.value = "s";
-              fields.add(sign);
+              if (sign == null) {
+                sign = new Field();
+                sign.type = FIELD_SIGNATURE;
+                sign.sign = "g";
+                sign.value = "s";
+                fields.add(sign);
+              }
               body = genStringBody(path);
               break;
             }
@@ -458,6 +461,18 @@ public class DBusServer {
               LE.setuint32(body, 0, 0);  //result code
               break;
             }
+            case "AddWatch": {
+              int strlen = LE.getuint32(body, 0);
+              String rules = new String(body, 4, strlen);
+              addWatch(rules);
+              break;
+            }
+            case "RemoveWatch": {
+              int strlen = LE.getuint32(body, 0);
+              String rules = new String(body, 4, strlen);
+              removeWatch(rules);
+              break;
+            }
             default: {
               msg_type = MSG_ERROR;
               sign.value = "s";
@@ -467,7 +482,9 @@ public class DBusServer {
           }
         }
       } else {
-        client_dest = getClient(dest_str);
+        if (client_dest == null) {
+          client_dest = getClient(dest_str);
+        }
       }
       if (client_dest == null) {
         //send ERROR back to client:dest unknown
@@ -475,7 +492,7 @@ public class DBusServer {
         sign.value = "s";
         body = genStringBody("Error:Dest not found");
         client_dest = this;
-        Field reply = new Field();
+        reply = new Field();
         reply.type = FIELD_REPLY_SERIAL;
         reply.sign = "u";
         reply.value = msg_serial;
@@ -546,10 +563,63 @@ public class DBusServer {
           to_write -= write;
         }
       }
+      //remove added fields (msg_signal() may call msg_call() repeated)
+      fields.remove(sender);
+      if (reply != null) {
+        fields.remove(reply);
+      }
     }
 
     private void msg_signal() throws Exception {
-      throw new Exception("SIGNAL:not implemented yet");
+      Watch signal = new Watch();
+      for(Field field : fields) {
+        switch (field.type) {
+          case FIELD_SENDER: signal.sender = (String)field.value; signal.path = signal.sender; break;
+          case FIELD_DEST: signal.dest = (String)field.value; break;
+          case FIELD_INTERFACE: signal.iface = (String)field.value; break;
+          case FIELD_OBJECT: signal.obj = (String)field.value; break;
+          case FIELD_MEMBER: signal.member = (String)field.value; break;
+        }
+      }
+      if (signal.isEmpty()) return;
+      synchronized (watches_lock) {
+        for(Watch watch : watches) {
+          if (watch.matches(signal)) {
+            msg_call(watch.client);
+          }
+        }
+      }
+    }
+
+    private void addWatch(String rules) {
+      String[] rs = rules.split("[,]");
+      Watch rule_set = new Watch();
+      rule_set.client = this;
+      for(String r : rs) {
+        rule_set.set(r.trim());
+      }
+      if (rule_set.isEmpty()) return;
+      synchronized (watches_lock) {
+        watches.add(rule_set);
+      }
+    }
+
+    private void removeWatch(String rules) {
+      String[] rs = rules.split("[,]");
+      Watch rule_set = new Watch();
+      rule_set.client = this;
+      for(String r : rs) {
+        rule_set.set(r.trim());
+      }
+      if (rule_set.isEmpty()) return;
+      synchronized (watches_lock) {
+        for(Watch watch : watches) {
+          if (watch.matches(rule_set)) {
+            watches.remove(watch);
+            return;
+          }
+        }
+      }
     }
 
     private class Field {
@@ -581,6 +651,67 @@ public class DBusServer {
       }
     }
 
+  }
+
+  private static class Watch {
+    public Client client;
+    public String sender;
+    public String dest;
+    public String path;
+    public String iface;
+    public String obj;
+    public String member;
+
+    public void set(String kv) {
+      int idx = kv.indexOf("=");
+      if (idx == -1) return;
+      String key = kv.substring(0, idx);
+      String value = kv.substring(idx + 1);
+      if (value.startsWith("'") && value.endsWith("'")) {
+        //remove quotes
+        value = value.substring(1, value.length() - 1);
+      }
+      switch (key) {
+        case "sender": sender = value; break;
+        case "destination": dest = value; break;
+        case "path": path = value; break;
+        case "interface": iface = value; break;
+        case "object": obj = value; break;
+        case "member": member = value; break;
+      }
+    }
+
+    public boolean isEmpty() {
+      if (sender != null) return false;
+      if (dest != null) return false;
+      if (path != null) return false;
+      if (iface != null) return false;
+      if (obj != null) return false;
+      if (member != null) return false;
+      return true;
+    }
+
+    public boolean matches(Watch other) {
+      if (sender != null) {
+        if (other.sender == null || !sender.equals(other.sender)) return false;
+      }
+      if (dest != null) {
+        if (other.dest == null || !dest.equals(other.dest)) return false;
+      }
+      if (path != null) {
+        if (other.path == null || !path.equals(other.path)) return false;
+      }
+      if (iface != null) {
+        if (other.iface == null || !iface.equals(other.iface)) return false;
+      }
+      if (obj != null) {
+        if (other.obj == null || !obj.equals(other.obj)) return false;
+      }
+      if (member != null) {
+        if (other.member == null || !member.equals(other.member)) return false;
+      }
+      return true;
+    }
   }
 
   public static void main(String[] args) {

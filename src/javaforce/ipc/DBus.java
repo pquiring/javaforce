@@ -662,14 +662,16 @@ public class DBus implements IPC {
   }
 
   /** Subscribe to a signal from another client.
-   * @param rule = dbus rule (command separated list of key/value pairs)
-   *   type='signal'
+   * @param rule = dbus rule (comma separated list of key/value pairs)
+   *   type='signal' (assumed)
    *   sender='javaforce.originator'
+   *   destination='javaforce.recipient'
    *   path='/javaforce/originator'
    *   interface='javaforce.originator'
    *   member='method_name'
-   *   destination='javaforce.recipient'
-   *   arg0,...='string_value'
+   *   object='javaforce.object'
+   *   arg0,...='string_value' (not supported on JF DBusServer implementation)
+   *
    * Typical rule = "type='signal', interface='javaforce.originator', member='Event'"
    */
   public boolean subscribe(String rule) {
