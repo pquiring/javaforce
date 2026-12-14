@@ -328,6 +328,14 @@ public class DBusServer {
       }
       synchronized (clients_lock) {
         clients.remove(this);
+        synchronized (watches_lock) {
+          Watch[] watch_list = watches.toArray(new Watch[0]);
+          for(Watch watch : watch_list) {
+            if (watch.client == this) {
+              watches.remove(watch);
+            }
+          }
+        }
       }
     }
     public void stop() {
