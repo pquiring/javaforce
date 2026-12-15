@@ -1,6 +1,7 @@
 package javaforce.awt;
 
 import java.io.*;
+import javax.swing.tree.*;
 
 import javaforce.*;
 
@@ -19,6 +20,9 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
     initSecureWebKeys();
     setState(true);
     setIconImage(JFImage.loadIcon16("javaforce").getImage());
+    model = (DefaultTreeModel)tree.getModel();
+    root = new DefaultMutableTreeNode("root");
+    model.setRoot(root);
     keepalive = new KeepAlive();
     keepalive.start();
     if (args.length > 0) {
@@ -64,8 +68,6 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
     jLabel2 = new javax.swing.JLabel();
     topic = new javax.swing.JTextField();
     start = new javax.swing.JButton();
-    jScrollPane1 = new javax.swing.JScrollPane();
-    msgs = new javax.swing.JTextArea();
     jLabel3 = new javax.swing.JLabel();
     authenticate = new javax.swing.JCheckBox();
     username = new javax.swing.JTextField();
@@ -80,6 +82,11 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
     send = new javax.swing.JButton();
     subscribe = new javax.swing.JButton();
     unsubscribe = new javax.swing.JButton();
+    jTabbedPane1 = new javax.swing.JTabbedPane();
+    jScrollPane1 = new javax.swing.JScrollPane();
+    log = new javax.swing.JTextArea();
+    jScrollPane2 = new javax.swing.JScrollPane();
+    tree = new javax.swing.JTree();
 
     setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
     setTitle("MQTT Viewer");
@@ -100,10 +107,6 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
         startActionPerformed(evt);
       }
     });
-
-    msgs.setColumns(20);
-    msgs.setRows(5);
-    jScrollPane1.setViewportView(msgs);
 
     jLabel3.setText("Username");
 
@@ -155,6 +158,16 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
       }
     });
 
+    log.setColumns(20);
+    log.setRows(5);
+    jScrollPane1.setViewportView(log);
+
+    jTabbedPane1.addTab("Log", jScrollPane1);
+
+    jScrollPane2.setViewportView(tree);
+
+    jTabbedPane1.addTab("Tree", jScrollPane2);
+
     javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
     getContentPane().setLayout(layout);
     layout.setHorizontalGroup(
@@ -162,7 +175,7 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
       .addGroup(layout.createSequentialGroup()
         .addContainerGap()
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-          .addComponent(jScrollPane1)
+          .addComponent(jTabbedPane1)
           .addGroup(layout.createSequentialGroup()
             .addComponent(jLabel2)
             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -227,7 +240,7 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
             .addComponent(subscribe)
             .addComponent(unsubscribe)))
         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-        .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 603, Short.MAX_VALUE)
+        .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 603, Short.MAX_VALUE)
         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
           .addComponent(send_topic, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -284,7 +297,9 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
   private javax.swing.JLabel jLabel5;
   private javax.swing.JLabel jLabel6;
   private javax.swing.JScrollPane jScrollPane1;
-  private javax.swing.JTextArea msgs;
+  private javax.swing.JScrollPane jScrollPane2;
+  private javax.swing.JTabbedPane jTabbedPane1;
+  private javax.swing.JTextArea log;
   private javax.swing.JTextField password;
   private javax.swing.JCheckBox secure;
   private javax.swing.JButton send;
@@ -294,6 +309,7 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
   private javax.swing.JButton start;
   private javax.swing.JButton subscribe;
   private javax.swing.JTextField topic;
+  private javax.swing.JTree tree;
   private javax.swing.JButton unsubscribe;
   private javax.swing.JTextField username;
   // End of variables declaration//GEN-END:variables
@@ -303,12 +319,91 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
   private boolean connected;
   private KeepAlive keepalive;
   private Object lock = new Object();
+  private DefaultTreeModel model;
+  private DefaultMutableTreeNode root;
 
   private static String[] args;
 
   public void addText(String msg) {
     synchronized (lock) {
-      msgs.setText(msgs.getText() + msg);
+      log.setText(log.getText() + msg);
+    }
+  }
+
+  private DefaultMutableTreeNode getChildNode(DefaultMutableTreeNode tree_node, String branch, boolean expand) {
+    if (branch == null) {
+      branch = "unknown";
+    }
+    int cnt = tree_node.getChildCount();
+    for(int idx=0;idx<cnt;idx++) {
+      DefaultMutableTreeNode child = (DefaultMutableTreeNode)tree_node.getChildAt(idx);
+      String child_name = (String)child.getUserObject();
+      int eq = child_name.indexOf("=");
+      if (eq != -1) {
+        child_name = child_name.substring(0, eq);
+      }
+      if (child_name.equals(branch)) {
+        return child;
+      }
+    }
+    //branch not found - create it
+    DefaultMutableTreeNode child = new DefaultMutableTreeNode(branch);
+    tree_node.add(child);
+    model.nodesWereInserted(tree_node, new int[] {tree_node.getIndex(child)});
+    if (expand) {
+      tree.scrollPathToVisible(new TreePath(tree_node.getPath()));
+    }
+    return child;
+  }
+
+  private void processJsonNode(DefaultMutableTreeNode tree_node, JSON.Element json_node) {
+    tree_node = getChildNode(tree_node, json_node.key, false);
+    if (json_node.isLeaf()) {
+      tree_node.setUserObject(json_node.key + "=" + json_node.value);
+      model.nodeChanged(tree_node);
+    } else {
+      int cnt = json_node.getChildCount();
+      for(int idx=0;idx<cnt;idx++) {
+        JSON.Element json_child_node = json_node.getChild(idx);
+        processJsonNode(tree_node, json_child_node);
+      }
+    }
+  }
+
+  private int file_idx = 0;
+
+  private void saveDebugFile(String msg) {
+    try {
+      FileOutputStream fos = new FileOutputStream("test-" + file_idx++ + ".json");
+      fos.write(msg.getBytes());
+      fos.close();
+    } catch (Exception e) {
+      JFLog.log(e);
+    }
+  }
+
+  public void addTree(String topic, String msg) {
+    DefaultMutableTreeNode tree_node = root;
+    String[] topic_nodes = topic.split("/");
+    boolean expand = true;
+    int depth = 0;
+    for(String topic_node : topic_nodes) {
+      tree_node = getChildNode(tree_node, topic_node, expand);
+      depth++;
+      if (depth == 3) {
+        expand = false;
+      }
+    }
+    try {
+      JSON.Element json_node = JSON.parse(msg);
+      processJsonNode(tree_node, json_node);
+    } catch (Exception e) {
+      JFLog.log(e);
+      saveDebugFile(msg);
+    }
+    if (false) {
+      //causes all nodes to colapse
+      model.reload();
     }
   }
 
@@ -331,8 +426,8 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
   }
 
   public void onMessage(String topic, String msg) {
-    String ln = topic + "=" + msg + "\r\n";
-    addText(ln);
+    addText(topic + "=" + msg + "\r\n");
+    addTree(topic, msg);
   }
 
   public void start() {
@@ -358,17 +453,17 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
       _server = _server.substring(0, idx);
       port = JF.atoi(_port);
     }
-    msgs.setText("Connecting to " + _server + ":" + port + "...");
+    log.setText("Connecting to " + _server + ":" + port + "...");
     client = new MQTT();
     if (_secure) {
       if (!client.connect(_server, port, keys)) {
-        msgs.setText("Connection failed!");
+        log.setText("Connection failed!");
         client = null;
         return;
       }
     } else {
       if (!client.connect(_server, port)) {
-        msgs.setText("Connection failed!");
+        log.setText("Connection failed!");
         client = null;
         return;
       }
@@ -381,7 +476,7 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
     } else {
       client.connect();
     }
-    msgs.setText("Connected to " + _server + "\r\n");
+    log.setText("Connected to " + _server + "\r\n");
     start.setText("Stop");
     setState(false);
   }
@@ -424,9 +519,9 @@ public class MQTTViewer extends javax.swing.JFrame implements MQTTEvents {
 
   private void clear() {
     if (client == null) {
-      msgs.setText("");
+      log.setText("");
     } else {
-      msgs.setText("Connected to " + server.getText() + "\r\n");
+      log.setText("Connected to " + server.getText() + "\r\n");
     }
   }
 

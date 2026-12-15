@@ -51,6 +51,9 @@ public class JSON {
     public int getChildCount() {
       return children.size();
     }
+    public boolean isLeaf() {
+      return children.size() == 0;
+    }
 
     public String toString() {
       StringBuilder sb = new StringBuilder();
@@ -169,7 +172,7 @@ public class JSON {
     while (true) {
       trim();
       char ch = json[pos];
-      if (ch == ']') break;
+      if (ch == ']') {pos++; break;}
       Element child = new Element();
       child.key = "";
       readValue(child, true);
@@ -279,7 +282,7 @@ public class JSON {
     while (pos < len) {
       trim();
       char ch = json[pos];
-      if (ch == '}') break;
+      if (ch == '}') {pos++; break;}
       Element child = new Element();
       readKey(child);
       if (debug) JFLog.log("key=" + child.key);
