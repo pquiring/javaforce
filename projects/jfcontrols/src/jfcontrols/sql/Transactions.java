@@ -92,16 +92,21 @@ public class Transactions {
         for(SQLColumn col : t.cols) {
           if (!first) cols.append(",");
           cols.append(col.name);
-          RemoteController ctrl = RemoteControllers.getController(col.cid);
-          TagBase tag = ctrl.getTag(col.tag);
-          if (!first) vals.append(",");
-          if (tag == null) {
-            vals.append("null");
+          if (col.type == SQLColumn.TYPE_PLC) {
+            RemoteController ctrl = RemoteControllers.getController(col.cid);
+            TagBase tag = ctrl.getTag(col.tag);
+            if (!first) vals.append(",");
+            if (tag == null) {
+              vals.append("null");
+            } else {
+              boolean quoted = tag.type == TagType.string;
+              if (quoted) vals.append("'");
+              vals.append(tag.getValue());
+              if (quoted) vals.append("'");
+            }
           } else {
-            boolean quoted = tag.type == TagType.string;
-            if (quoted) vals.append("'");
-            vals.append(tag.getValue());
-            if (quoted) vals.append("'");
+            if (!first) vals.append(",");
+            vals.append(col.tag);
           }
           first = false;
         }

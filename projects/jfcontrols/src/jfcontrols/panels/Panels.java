@@ -845,8 +845,9 @@ public class Panels {
           String tag = cols[a].tag;
           String id = Integer.toString(cols[a].id);
           cells.add(createCell(0, a, 3, 1, "textfield", null, name, "jfc_transactioncol_name_str_" + id, null, null, style));
-          cells.add(createCell(3, a, 3, 1, "combobox", null, null, "jfc_transactioncol_cid_int_" + id, null, "jfc_ctrls", style));
-          cells.add(createCell(6, a, 3, 1, "textfield", null, tag, "jfc_transactioncol_tag_str_" + id, null, null, style));
+          cells.add(createCell(3, a, 3, 1, "combobox", null, null, "jfc_transactioncol_type_int_" + id, null, "jfc_transaction_col_types", style));
+          cells.add(createCell(6, a, 3, 1, "combobox", null, null, "jfc_transactioncol_cid_int_" + id, null, "jfc_ctrls", style));
+          cells.add(createCell(9, a, 6, 1, "textfield", null, tag, "jfc_transactioncol_tag_str_" + id, null, null, style));
           if (style == null) {
             cells.add(createCell(20, a, 2, 1, "button", null, "Delete", null, "jfc_config_transaction_cols_delete", id, null));
           }

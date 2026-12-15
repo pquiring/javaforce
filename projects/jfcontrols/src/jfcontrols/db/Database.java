@@ -284,6 +284,11 @@ public class Database {
     list.add(new ListRow(2, "PostgreSQL"));
     list.save();
 
+    list = addList("jfc_transaction_col_types");
+    list.add(new ListRow(0, "PLC Tag"));
+    list.add(new ListRow(1, "SQL Expression"));
+    list.save();
+
     //create logic blocks
     addLogic("xon", "bit");
     addLogic("xoff", "bit");
@@ -479,8 +484,9 @@ public class Database {
     id = addPanel("jfc_config_transaction_cols", false, true);
     celltable = addCellTable("jfc_config_transaction_cols", id);
     celltable.add(new CellRow(id,2,1,3,1,"label","","Name"));
-    celltable.add(new CellRow(id,5,1,3,1,"label","","Ctrl"));
-    celltable.add(new CellRow(id,8,1,3,1,"label","","Tag"));
+    celltable.add(new CellRow(id,5,1,3,1,"label","","Type"));
+    celltable.add(new CellRow(id,8,1,3,1,"label","","Ctrl"));
+    celltable.add(new CellRow(id,11,1,6,1,"label","","Tag/Expression"));
     celltable.add(new CellRow(id,21,1,3,1,"button","","New").setFunc("jfc_config_transaction_cols_new"));
     celltable.add(new CellRow(id,29,1,2,1,"link","","Help").setArg("config_transaction_columns"));
     celltable.add(new CellRow(id,2,2,0,0,"table","jfc_config_transaction_cols",""));
