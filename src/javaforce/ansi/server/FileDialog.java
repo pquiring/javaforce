@@ -36,7 +36,7 @@ public class FileDialog implements Dialog {
   private Field[] fields;
   private TextField file;
   private int pathx, pathy;
-  private List list;
+  private ListBox list;
   private int field;
 
   public FileDialog(ANSI ansi, boolean load, String path, String filename) {
@@ -93,7 +93,7 @@ public class FileDialog implements Dialog {
     System.out.print(title);
     drawPath();
     file = (TextField)fields[0];
-    list = (List)fields[1];
+    list = (ListBox)fields[1];
     list.width = 40;
     list.height = height - 5;
     list.items = files;

@@ -2,12 +2,12 @@ package javaforce.ansi.server;
 
 import java.awt.event.KeyEvent;
 
-/** List
+/** ListBox.
  *
  * @author pquiring
  */
 
-public class List extends Field {
+public class ListBox extends Field {
   public String[] items;
   public void keyPressed(int keyCode, int keyMods) {
     if (keyMods != 0) {

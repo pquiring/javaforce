@@ -252,7 +252,7 @@ public class ANSI {
           if (ln.substring(pos).startsWith("{list}")) {
             fx = x1 + pos + padleft;
             fy = py;
-            List field = new List();
+            ListBox field = new ListBox();
             field.setPos(fx, fy);
             field.setCursorPos(0, 0);
             field.setDeltaOffset(1, 1);
