@@ -81,7 +81,7 @@ public class FileDialog implements Dialog {
     String lns[] = new String[height-2];
     lns[0] = "Filename: [" + ansi.pad(filename, 28) + "]";
     lns[1] = "";  //path
-    lns[2] = ansi.pad("{list}", 40);  //place holder for list
+    lns[2] = ansi.pad("{listbox}", 40);  //place holder for list
     lns[height-3] = "<Ok> <Cancel>";
     pathx = x + 1;
     pathy = y + 2;

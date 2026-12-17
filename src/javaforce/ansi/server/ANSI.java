@@ -191,15 +191,30 @@ public class ANSI {
     setBackColor(text_clr);
   }
 
-  public Field[] drawWindow(int x, int y, int w, int h, String[] txt) {
+  /** drawWindow.
+   *
+   * @param x = x pos
+   * @param y = y pos
+   * @param width = width
+   * @param height = height
+   * @param txt = lines of text with Fields (length MUST equal height)
+   *   [textfield]  //text is placed into TextField
+   *   {textarea}
+   *   {checkbox}
+   *   {listbox}
+   *   &lt;button&gt;  //text is placed into Button
+   *
+   * @return array of Fields found in txt
+   */
+  public Field[] drawWindow(int x, int y, int width, int height, String[] txt) {
     ArrayList<Field> fields = new ArrayList<Field>();
     setForeColor(fore_clr);
     setBackColor(back_clr);
-    drawBox1(x,y,w,h);
+    drawBox1(x,y,width,height);
     int y1 = y+1;
-    int y2 = y+h-1;
+    int y2 = y+height-1;
     int idx = 0;
-    int w2 = w - 2;
+    int w2 = width - 2;
     int x1 = x + 1;
     int fx = -1;
     int fy = -1;
@@ -212,7 +227,7 @@ public class ANSI {
       int padright = pad - padleft;
       gotoPos(x1, py);
       if (ln.indexOf('[') != -1) {
-        //input field(s)
+        //TextField
         for(int pos=0;pos<len;pos++) {
           if (ln.charAt(pos) == '[') {
             fx = x1 + pos + padleft;
@@ -231,7 +246,7 @@ public class ANSI {
         ln = ln.replaceAll("\\]", "]" + makeBackColor(back_clr));
       }
       if (ln.indexOf('<') != -1) {
-        //button(s)
+        //Button
         for(int pos=0;pos<len;pos++) {
           if (ln.charAt(pos) == '<') {
             fx = x1 + pos + padleft;
@@ -247,9 +262,25 @@ public class ANSI {
         ln = ln.replaceAll("<", makeBackColor(field_clr) + "<");
         ln = ln.replaceAll(">", ">" + makeBackColor(back_clr));
       }
-      if (ln.indexOf("{list}") != -1) {
+      if (ln.indexOf("{textarea}") != -1) {
+        //TextArea
         for(int pos=0;pos<len;pos++) {
-          if (ln.substring(pos).startsWith("{list}")) {
+          if (ln.substring(pos).startsWith("{textarea}")) {
+            fx = x1 + pos + padleft;
+            fy = py;
+            TextArea field = new TextArea();
+            field.setPos(fx, fy);
+            field.setCursorPos(0, 0);
+            field.setDeltaOffset(1, 1);
+            fields.add(field);
+          }
+        }
+        ln = ln.replaceAll("\\{textarea\\}", "");
+      }
+      if (ln.indexOf("{listbox}") != -1) {
+        //ListBox
+        for(int pos=0;pos<len;pos++) {
+          if (ln.substring(pos).startsWith("{listbox}")) {
             fx = x1 + pos + padleft;
             fy = py;
             ListBox field = new ListBox();
@@ -259,9 +290,10 @@ public class ANSI {
             fields.add(field);
           }
         }
-        ln = ln.replaceAll("\\{list\\}", "");
+        ln = ln.replaceAll("\\{listbox\\}", "");
       }
       if (ln.indexOf("{checkbox}") != -1) {
+        //CheckBox
         for(int pos=0;pos<len;pos++) {
           if (ln.substring(pos).startsWith("{checkbox}")) {
             fx = x1 + pos + padleft;
