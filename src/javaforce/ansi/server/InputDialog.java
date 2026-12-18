@@ -8,7 +8,7 @@ import java.awt.event.KeyEvent;
  */
 
 public class InputDialog implements Dialog {
-  private ANSI ansi;
+  private ANSIServer ansi;
   private boolean closed = false;
   private boolean cancel = false;
   private Field[] fields;
@@ -25,7 +25,7 @@ public class InputDialog implements Dialog {
    * initValue[] = init values for each input field (optional) (if not null length must equal msg length)
    * opts = buttons (ie: see ENTER_ESC)
    */
-  public InputDialog(ANSI ansi, String title, String[] msg, String[] initValue, String opts) {
+  public InputDialog(ANSIServer ansi, String title, String[] msg, String[] initValue, String opts) {
     this.ansi = ansi;
     this.msg = msg;
     this.title = title;
@@ -46,12 +46,12 @@ public class InputDialog implements Dialog {
     int pos = 0;
     for(int a=0;a<msg.length;a++) {
       if (msg[a].startsWith("{checkbox}")) {
-        lines[pos++] = msg[a] + ANSI.repeat(48-2-msg[a].length()+9, ' ');
+        lines[pos++] = msg[a] + ANSIServer.repeat(48-2-msg[a].length()+9, ' ');
       } else if (msg[a].startsWith("<")) {
-        lines[pos++] = msg[a] + ANSI.repeat(48-2-msg[a].length(), ' ');
+        lines[pos++] = msg[a] + ANSIServer.repeat(48-2-msg[a].length(), ' ');
       } else {
         lines[pos++] = msg[a];
-        lines[pos++] = "[" + ANSI.repeat(48-2, ' ') + "]";
+        lines[pos++] = "[" + ANSIServer.repeat(48-2, ' ') + "]";
       }
     }
     lines[pos] = opts;

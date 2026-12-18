@@ -14,8 +14,8 @@ public class ProgressBar extends Field {
     gotoHomePos();
     int on = value * width / 100;
     int off = width - on;
-    System.out.print(ANSI.repeat(on, ASCII8.convert(219)));
-    System.out.print(ANSI.repeat(off, ASCII8.convert(177)));
+    System.out.print(ANSIServer.repeat(on, ASCII8.convert(219)));
+    System.out.print(ANSIServer.repeat(off, ASCII8.convert(177)));
   }
   public void setValue(int value) {
     this.value = value;

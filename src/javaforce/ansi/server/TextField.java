@@ -55,10 +55,10 @@ public class TextField extends Field {
 
   public void draw() {
     gotoHomePos();
-    ANSI.setFieldColor();
+    ANSIServer.setFieldColor();
     int x1 = cx - width;
     if (x1 < 0) x1 = 0;
-    System.out.print(ANSI.pad(text.substring(x1), width));
+    System.out.print(ANSIServer.pad(text.substring(x1), width));
     gotoCurrentPos();
   }
 

@@ -23,7 +23,7 @@ public class Field implements KeyEvents {
   public int dy = 0;
 
   public void gotoHomePos() {
-    ANSI.gotoPos(x + dx, y + dy);
+    ANSIServer.gotoPos(x + dx, y + dy);
   }
 
   public void gotoCurrentPos() {
@@ -35,7 +35,7 @@ public class Field implements KeyEvents {
     if (py >= height) {
       py = height - 1;
     }
-    ANSI.gotoPos(x + px, y + py);
+    ANSIServer.gotoPos(x + px, y + py);
   }
 
   public void keyPressed(int keyCode, int keyMods) {

@@ -20,7 +20,7 @@ public class ScriptEx {
   public static void main(String[] args) {
     ScriptEx.args = args;
     if (ansi) {
-      ANSI.enableConsoleMode();
+      ANSIServer.enableConsoleMode();
       ConsoleOutput.install();
     }
     int ret = 0;
@@ -31,7 +31,7 @@ public class ScriptEx {
       ret = 1;
     }
     if (ansi) {
-      ANSI.disableConsoleMode();
+      ANSIServer.disableConsoleMode();
     }
     System.exit(ret);
   }

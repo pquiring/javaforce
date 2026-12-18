@@ -15,7 +15,7 @@ public class THex implements KeyEvents {
   public static String args[];
   public ArrayList<Tab> tabs = new ArrayList<Tab>();
   public int tabidx;
-  public ANSI ansi;
+  public ANSIServer ansi;
   public boolean active;
   public boolean ask_save;
   public MessageDialog message;
@@ -631,13 +631,13 @@ public class THex implements KeyEvents {
 
   public static void main(String args[]) {
     THex.args = args;
-    ANSI.enableConsoleMode();
+    ANSIServer.enableConsoleMode();
     new THex().run();
-    ANSI.disableConsoleMode();
+    ANSIServer.disableConsoleMode();
   }
 
   public void run() {
-    ansi = new ANSI(this);
+    ansi = new ANSIServer(this);
     loadConfig();
     processArgs();
     if (tabs.size() == 0) {
@@ -770,8 +770,8 @@ public class THex implements KeyEvents {
     }
   }
 
-  private String text_normal = ANSI.makeBackColor(0x0000ff) + ANSI.makeForeColor(0xffffff);
-  private String text_select = ANSI.makeBackColor(0xffffff) + ANSI.makeForeColor(0x000000);
+  private String text_normal = ANSIServer.makeBackColor(0x0000ff) + ANSIServer.makeForeColor(0xffffff);
+  private String text_select = ANSIServer.makeBackColor(0xffffff) + ANSIServer.makeForeColor(0x000000);
 
   public void drawTab() {
     Tab tab = tabs.get(tabidx);

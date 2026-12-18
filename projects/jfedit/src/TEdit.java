@@ -16,7 +16,7 @@ public class TEdit implements KeyEvents {
   public static String args[];
   public ArrayList<Tab> tabs = new ArrayList<Tab>();
   public int tabidx;
-  public ANSI ansi;
+  public ANSIServer ansi;
   public boolean active;
   public boolean ask_save;
   public boolean hasClipboard;
@@ -618,14 +618,14 @@ public class TEdit implements KeyEvents {
   }
 
   public static void main(String args[]) {
-    ANSI.enableConsoleMode();
+    ANSIServer.enableConsoleMode();
     TEdit.args = args;
     new TEdit().run();
-    ANSI.disableConsoleMode();
+    ANSIServer.disableConsoleMode();
   }
 
   public void run() {
-    ansi = new ANSI(this);
+    ansi = new ANSIServer(this);
     hasClipboard = JF.isWindows();
     loadConfig();
     processArgs();
@@ -779,8 +779,8 @@ public class TEdit implements KeyEvents {
     int h3 = ansi.height-3;
     int dx = tab.dx;
     int dy = tab.dy;
-    String blank = ANSI.repeat(w2, ' ');
-    String tab2spaces = ANSI.repeat(Settings.settings.tabSize, ' ');
+    String blank = ANSIServer.repeat(w2, ' ');
+    String tab2spaces = ANSIServer.repeat(Settings.settings.tabSize, ' ');
     String ln;
     for(int y=0;y<h3;y++,dy++) {
       ansi.gotoPos(2, 3 + y);
@@ -797,7 +797,7 @@ public class TEdit implements KeyEvents {
         if (len > w2) {
           ln = ln.substring(0, w2);
         } else if (len < w2) {
-          ln = ln + ANSI.repeat(w2 - len, ' ');
+          ln = ln + ANSIServer.repeat(w2 - len, ' ');
         }
       } else {
         ln = blank;

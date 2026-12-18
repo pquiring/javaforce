@@ -18,7 +18,7 @@ import javaforce.api.*;
  * @author pquiring
  */
 
-public class ANSI {
+public class ANSIServer {
   private static boolean debug = false;
 
   private final static char ESC = 0x1b;
@@ -46,7 +46,7 @@ public class ANSI {
     }
   }
 
-  public ANSI(KeyEvents ke) {
+  public ANSIServer(KeyEvents ke) {
     keyEvents = ke;
     getConsoleSize();
   }

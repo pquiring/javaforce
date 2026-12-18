@@ -13,7 +13,7 @@ import javaforce.ansi.server.*;
 
 public class CopyPath implements KeyEvents {
   public static String[] args;
-  public ANSI ansi;
+  public ANSIServer ansi;
   public String src;
   public String dest;
   public int found;
@@ -30,7 +30,7 @@ public class CopyPath implements KeyEvents {
   }
 
   public static void main(String[] args) {
-    ANSI.enableConsoleMode();
+    ANSIServer.enableConsoleMode();
     ConsoleOutput.install();
     CopyPath.args = args;
     int ret = 0;
@@ -40,7 +40,7 @@ public class CopyPath implements KeyEvents {
       e.printStackTrace();
       ret = 1;
     }
-    ANSI.disableConsoleMode();
+    ANSIServer.disableConsoleMode();
     System.exit(ret);
   }
 
@@ -68,7 +68,7 @@ public class CopyPath implements KeyEvents {
     if (!fdest.exists()) {
       fdest.mkdirs();
     }
-    ansi = new ANSI(this);
+    ansi = new ANSIServer(this);
     progress = new ProgressBar();
     ansi.getConsoleSize();
     int[] pos = ansi.getConsolePos();

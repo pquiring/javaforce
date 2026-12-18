@@ -26,7 +26,7 @@ import javaforce.*;
  */
 
 public class FileDialog implements Dialog {
-  private ANSI ansi;
+  private ANSIServer ansi;
   private boolean closed = false;
   private boolean cancel = false;
   private boolean load;
@@ -39,7 +39,7 @@ public class FileDialog implements Dialog {
   private ListBox list;
   private int field;
 
-  public FileDialog(ANSI ansi, boolean load, String path, String filename) {
+  public FileDialog(ANSIServer ansi, boolean load, String path, String filename) {
     this.ansi = ansi;
     this.load = load;
     if (path == null) {

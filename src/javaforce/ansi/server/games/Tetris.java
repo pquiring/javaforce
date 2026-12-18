@@ -16,7 +16,7 @@ public class Tetris implements KeyEvents {
 
   private boolean debug = false;
 
-  private ANSI ansi;
+  private ANSIServer ansi;
   private int height;
   private int width;
   private int padding;
@@ -62,13 +62,13 @@ public class Tetris implements KeyEvents {
 
   public static void main(String[] args) {
     Tetris game = new Tetris();
-    ANSI.enableConsoleMode();
-    ANSI ansi = new ANSI(game);
+    ANSIServer.enableConsoleMode();
+    ANSIServer ansi = new ANSIServer(game);
     ansi.getConsoleSize();
     game.run(ansi);
-    ANSI.disableConsoleMode();
+    ANSIServer.disableConsoleMode();
   }
-  public void run(ANSI ansi) {
+  public void run(ANSIServer ansi) {
     this.ansi = ansi;
     r = new Random();
     width = 1 + 10 + 7;
@@ -476,7 +476,7 @@ public class Tetris implements KeyEvents {
     for(int a=0;a<15;a++) {
       ansi.gotoPos(padding + 2, py + 2);
       ansi.setForeColor(colors[r.nextInt(colors.length)]);
-      System.out.print(ANSI.repeat(10, ASCII8.convert(219)));
+      System.out.print(ANSIServer.repeat(10, ASCII8.convert(219)));
       JF.sleep(10);
       ansi.gotoPos(1, 1);
     }

@@ -35,7 +35,7 @@ public class ListBox extends Field {
     draw();
   }
   public void draw() {
-    ANSI.drawList(x, y, width, height, items, wy, cy);
+    ANSIServer.drawList(x, y, width, height, items, wy, cy);
     gotoCurrentPos();
   }
   public String getItem() {
