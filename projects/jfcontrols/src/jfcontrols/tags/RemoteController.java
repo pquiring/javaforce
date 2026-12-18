@@ -43,7 +43,6 @@ public class RemoteController {
       case 2: plc_type = PLCFactory.PLC_AB; break;
       case 3: plc_type = PLCFactory.PLC_MB; break;
       case 4: plc_type = PLCFactory.PLC_OPCUA; break;
-      case 5: plc_type = PLCFactory.PLC_PLC4J; break;
       default: JFLog.log("Error:Controller type unknown:" + controllerType);
     }
     if (cid != 0) {
