@@ -9,7 +9,6 @@ import javaforce.controls.s7.*;
 import javaforce.controls.mod.*;
 import javaforce.controls.jfc.*;
 import javaforce.controls.opcua.*;
-import javaforce.controls.plc4j.*;
 
 /** PLC "Factory".
  *
@@ -29,7 +28,6 @@ public class PLCFactory {
   public final static String PLC_AB = ABDriver.name;
   public final static String PLC_MB = ModbusDriver.name;
   public final static String PLC_JFC = JFCDriver.name;
-  public final static String PLC_PLC4J = PLC4JDriver.name;
   public final static String PLC_OPCUA = OPCUADriver.name;
 
   static {
@@ -39,7 +37,6 @@ public class PLCFactory {
     registerDriver(new ModbusDriver());
     registerDriver(new JFCDriver());
     registerDriver(new OPCUADriver());
-    registerDriver(new PLC4JDriver());
   }
 
   public static void registerDriver(PLCDriver driver) {

@@ -28,12 +28,6 @@
     <include name="pdfbox.jar"/>
     <include name="pdfbox-io.jar"/>
     <include name="slf4j-api.jar"/>
-    <include name="plc4j-api.jar"/>
-    <include name="milo-stack-core.jar"/>
-    <include name="milo-sdk-core.jar"/>
-    <include name="milo-sdk-client.jar"/>
-    <include name="milo-sdk-server.jar"/>
-    <include name="milo-transport.jar"/>
   </fileset>
 
   <property file="${home}/versions.properties"/>
@@ -150,36 +144,6 @@
     <antcall target="jar-fontbox"/>
     <antcall target="jar-xmpbox"/>
     <antcall target="jar-commons-lang3"/>
-    <antcall target="jar-netty-common"/>
-    <antcall target="jar-netty-buffer"/>
-    <antcall target="jar-netty-transport"/>
-    <antcall target="jar-netty-handler"/>
-    <antcall target="jar-netty-codec"/>
-    <antcall target="jar-netty-resolver"/>
-    <antcall target="jar-netty-channel-fsm"/>
-    <antcall target="jar-strict-machine"/>
-    <antcall target="jar-plc4j-api"/>
-    <antcall target="jar-plc4j-spi-buffers-api"/>
-    <antcall target="jar-plc4j-spi-buffers-byte"/>
-    <antcall target="jar-plc4j-spi-buffers-xml"/>
-    <antcall target="jar-plc4j-spi-config"/>
-    <antcall target="jar-plc4j-spi-drivers"/>
-    <antcall target="jar-plc4j-spi-fields"/>
-    <antcall target="jar-plc4j-spi-utils"/>
-    <antcall target="jar-plc4j-spi-values"/>
-    <antcall target="jar-plc4j-transports-api"/>
-    <antcall target="jar-plc4j-transports-cotp"/>
-    <antcall target="jar-plc4j-transports-tcp"/>
-    <antcall target="jar-plc4j-transports-udp"/>
-    <antcall target="jar-plc4j-driver-s7"/>
-    <antcall target="jar-plc4j-utils-audit-log-api"/>
-    <antcall target="jar-milo-stack-core"/>
-    <antcall target="jar-milo-sdk-core"/>
-    <antcall target="jar-milo-sdk-client"/>
-    <antcall target="jar-milo-sdk-server"/>
-    <antcall target="jar-milo-transport"/>
-    <antcall target="jar-milo-encoding-json"/>
-    <antcall target="jar-milo-encoding-xml"/>
   </target>
 
   <target name="get-jars">
