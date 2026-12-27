@@ -2,7 +2,9 @@ package javaforce.ansi.server;
 
 import java.awt.event.KeyEvent;
 
-/** InputDialog
+/** InputDialog.
+ *
+ * Generic Popup Dialog.
  *
  * @author Peter Quiring
  */
@@ -18,12 +20,14 @@ public class InputDialog implements Dialog {
 
   public final static String ENTER_ESC = "Press <Enter> to accept or <ESC> to cancel";
 
-  /** InputDialog
-   * ansi = ANSI object
-   * title = window title (todo)
-   * msg[] = messages for each input field
-   * initValue[] = init values for each input field (optional) (if not null length must equal msg length)
-   * opts = buttons (ie: see ENTER_ESC)
+  /** InputDialog.
+   *
+   * @param ansi = ANSI object
+   * @param title = window title (todo)
+   * @param msg = messages for each input field (can contain Field specifiers otherwise a TextField is created under each msg String)
+   * @param initValue = init values for each input field (optional) (if not null length must equal msg length)
+   * @param opts = buttons (ie: see ENTER_ESC)
+   *
    */
   public InputDialog(ANSIServer ansi, String title, String[] msg, String[] initValue, String opts) {
     this.ansi = ansi;

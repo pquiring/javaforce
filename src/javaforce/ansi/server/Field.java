@@ -1,6 +1,12 @@
 package javaforce.ansi.server;
 
-/** Field
+/** Field.
+ *
+ * Fields are often created using Field specifiers:
+ *   [message]  //TextField (message text becomes init value)
+ *   {checkbox}  //CheckBox
+ *   {textarea}  //TextArea
+ *   &lt;button&gt;  //Button (button text becomes button label)
  *
  * @author pquiring
  */
