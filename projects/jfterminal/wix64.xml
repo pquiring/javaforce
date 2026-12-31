@@ -1,31 +1,31 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package UpgradeCode="{52E091EA-4753-4970-B56C-DA6EEEDC26DC}" Version="0.29" Language="1033" Name="jfTerm" Manufacturer="Peter Quiring" InstallerVersion="300">
+  <Package UpgradeCode="{52E091EA-4753-4970-B56C-DA6EEEDC26DC}" Version="0.29" Language="1033" Name="jfTerminal" Manufacturer="Peter Quiring" InstallerVersion="300">
     <Media Id="1" Cabinet="files.cab" EmbedCab="yes" />
     <UIRef Id="WixUI_Minimal" />
     <MajorUpgrade DowngradeErrorMessage="A later version of [ProductName] is already installed. Setup will now exit." />
 
-    <Icon Id="icon.ico" SourceFile="jfterm.ico" />
+    <Icon Id="icon.ico" SourceFile="jfterminal.ico" />
     <Property Id="ARPPRODUCTICON" Value="icon.ico" />
 
     <!-- Step 1: Define the directory structure -->
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="APPLICATIONROOTDIRECTORY" Name="jfterm" />
+      <Directory Id="APPLICATIONROOTDIRECTORY" Name="jfterminal" />
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder">
 <!-- Use the following if you want Shortcut in its own folder -->
-<!--        <Directory Id="ApplicationProgramsFolder" Name="jfTerm"/> -->
+<!--        <Directory Id="ApplicationProgramsFolder" Name="jfTerminal"/> -->
     </StandardDirectory>
 
     <!-- Step 2: Add files to your installer package -->
     <DirectoryRef Id="APPLICATIONROOTDIRECTORY">
       <Component Id="appfiles" Guid="{78D691A9-2F87-4C2C-907C-8A78B826CCDE}" Bitness="always64">
-        <File Id="jfterm.jar" Source="jfterm.jar" KeyPath="yes" />
+        <File Id="jfterminal.jar" Source="jfterminal.jar" KeyPath="yes" />
         <File Id="javaforce.jar" Source="javaforce.jar" />
         <File Id="sshdcore.jar" Source="sshd-core.jar" />
         <File Id="sshdcommon.jar" Source="sshd-common.jar" />
         <File Id="slf4japi.jar" Source="slf4j-api.jar" />
         <File Id="slf4jsimple.jar" Source="slf4j-simple.jar" />
-        <File Id="jfterm.exe" Source="jfterm.exe" />
+        <File Id="jfterminal.exe" Source="jfterminal.exe" />
       </Component>
     </DirectoryRef>
 
@@ -33,10 +33,10 @@
 <!-- Change Id to ApplicationProgramsFolder if you want Shortcut in its own folder -->
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="ApplicationShortcut" Guid="{871FBA6F-04C4-4AFB-98D3-07B5FF00A091}">
-        <Shortcut Id="ApplicationStartMenuShortcut" Name="jfTerm" Description="Term Image Editor" Target="[APPLICATIONROOTDIRECTORY]jfterm.exe" WorkingDirectory="APPLICATIONROOTDIRECTORY" />
+        <Shortcut Id="ApplicationStartMenuShortcut" Name="jfTerminal" Description="Term Image Editor" Target="[APPLICATIONROOTDIRECTORY]jfterminal.exe" WorkingDirectory="APPLICATIONROOTDIRECTORY" />
 <!-- Use the following if you want Shortcut in its own folder -->
 <!--        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/> -->
-        <RegistryValue Root="HKCU" Key="Software\Microsoft\jfTerm" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\jfTerminal" Name="installed" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
 

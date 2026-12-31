@@ -2,14 +2,14 @@
 Name=Terminal Emulator
 Comment=Terminal Emulator
 
-Icon=jfterm
+Icon=jfterminal
 
 Type=Application
 Categories=System
 
-Exec=jfterm
+Exec=jfterminal
 StartupNotify=false
 Terminal=false
 MimeType=
 
-Title=jfTerm
+Title=jfTerminal

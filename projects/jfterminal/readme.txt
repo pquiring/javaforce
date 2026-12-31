@@ -48,10 +48,10 @@ Scripting support:
 Linux support:
   Recommend you install with deb or rpm package.
   Otherwise you should install from source.
-  The jar files MUST be placed in /usr/share/java so jfTerm can execute bash properly.
+  The jar files MUST be placed in /usr/share/java so jfTerminal can execute bash properly.
 
 Author : Peter Quiring
 
-URL : http://jfterm.sourceforge.net
+URL : http://jfterminal.sourceforge.net
 
 Part of the JavaForce SDK : http://javaforce.sourceforge.net

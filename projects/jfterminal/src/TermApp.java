@@ -44,9 +44,9 @@ public class TermApp extends javax.swing.JFrame implements KeyEventDispatcher {
     if (!JF.isWindows()) {
       Menu.localAction();
     }
-    setTitle("jfTerm/" + version);
+    setTitle("jfTerminal/" + version);
     JFImage icon = new JFImage();
-    icon.loadPNG(this.getClass().getClassLoader().getResourceAsStream("jfterm.png"));
+    icon.loadPNG(this.getClass().getClassLoader().getResourceAsStream("jfterminal.png"));
     setIconImage(icon.getImage());
   }
 
@@ -61,7 +61,7 @@ public class TermApp extends javax.swing.JFrame implements KeyEventDispatcher {
     tabs = new javax.swing.JTabbedPane();
 
     setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
-    setTitle("jfterm");
+    setTitle("jfterminal");
     addWindowListener(new java.awt.event.WindowAdapter() {
       public void windowClosing(java.awt.event.WindowEvent evt) {
         formWindowClosing(evt);

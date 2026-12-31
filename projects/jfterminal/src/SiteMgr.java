@@ -584,7 +584,7 @@ public class SiteMgr extends javax.swing.JDialog implements XMLTree.XMLEvent {
   }//GEN-LAST:event_bConnectActionPerformed
 
   private void helpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_helpActionPerformed
-    JFAWT.openURL("https://pquiring.github.io/javaforce/projects/jfterm/docs/help.html");
+    JFAWT.openURL("https://pquiring.github.io/javaforce/projects/jfterminal/docs/help.html");
   }//GEN-LAST:event_helpActionPerformed
 
   private void selectSSHKeyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_selectSSHKeyActionPerformed
@@ -852,7 +852,7 @@ public class SiteMgr extends javax.swing.JDialog implements XMLTree.XMLEvent {
   }
   private String encodePassword(String in) {
     char ch[] = in.toCharArray();
-    char xor[] = "jfterm".toCharArray();
+    char xor[] = "jfterminal".toCharArray();
     char out[] = new char[ch.length * 2];
     int xorpos = 0;
     for(int a=0;a<ch.length;a++) {
@@ -866,7 +866,7 @@ public class SiteMgr extends javax.swing.JDialog implements XMLTree.XMLEvent {
   private String decodePassword(String in) {
     char ch[] = in.toCharArray();
     if (ch.length % 2 == 1) return "";
-    char xor[] = "jfterm".toCharArray();
+    char xor[] = "jfterminal".toCharArray();
     char out[] = new char[ch.length / 2];
     int xorpos = 0;
     for(int a=0;a<out.length;a++) {

@@ -1,7 +1,7 @@
-<project name="jfterm" default="jar" basedir=".">
-  <description>jfterm</description>
+<project name="jfterminal" default="jar" basedir=".">
+  <description>jfterminal</description>
   <!-- set global properties for this build -->
-  <property name="app" value="jfterm"/>
+  <property name="app" value="jfterminal"/>
   <property name="home" location="../.."/>
   <property name="src" location="src"/>
   <property name="build" location="classes"/>

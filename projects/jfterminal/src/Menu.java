@@ -211,7 +211,7 @@ public class Menu {
     item.setMnemonic('O');
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
-        JFAWT.openURL("https://pquiring.github.io/javaforce/projects/jfterm/docs/help.html");
+        JFAWT.openURL("https://pquiring.github.io/javaforce/projects/jfterminal/docs/help.html");
       }
     });
     menu.add(item);
@@ -220,7 +220,7 @@ public class Menu {
     item.setMnemonic('A');
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
-        JFAWT.showMessage("About", "jfTerm/" + TermApp.version + "\nWebSite : jfterm.sourceforge.net\nAuthor : Peter Quiring");
+        JFAWT.showMessage("About", "jfTerminal/" + TermApp.version + "\nWebSite : jfterminal.sourceforge.net\nAuthor : Peter Quiring");
         System.gc();
       }
     });

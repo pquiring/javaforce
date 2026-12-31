@@ -65,19 +65,19 @@ public class Settings {
   public static boolean hasComm = false;  //support com ports
 
   public static void loadSettings() {
-    String fn = JF.getUserPath() + "/.jfterm.xml";
+    String fn = JF.getUserPath() + "/.jfterminal.xml";
     XMLTree xml = new XMLTree();
     xml.read(fn);
-    XMLTree.XMLTag tag = xml.getTag(new Object[] {"jfterm", "settings"});
+    XMLTree.XMLTag tag = xml.getTag(new Object[] {"jfterminal", "settings"});
     if (tag == null) return;  //no settings found
     xml.writeClass(tag, settings);
     fnt = JFAWT.getMonospacedFont(0, settings.fontSize);
   }
 
   public static void saveSettings() {
-    String fn = JF.getUserPath() + "/.jfterm.xml";
+    String fn = JF.getUserPath() + "/.jfterminal.xml";
     XMLTree xml = new XMLTree();
-    xml.root.setName("jfterm");
+    xml.root.setName("jfterminal");
     XMLTree.XMLTag tag = xml.addTag(xml.root, "settings", "", "");
     xml.readClass(tag, settings);
     xml.write(fn);
