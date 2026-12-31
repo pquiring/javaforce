@@ -12,6 +12,23 @@
 
 ARCH=amd64
 
+case "$ARCH" in
+  amd64)
+    GRUB_TARGET=x86_64-efi
+    EFI_BOOT=BOOTX64.EFI
+    GRUB_PACKAGE=grub-efi-amd64-bin
+    ;;
+  i386)
+    GRUB_TARGET=i386-efi
+    EFI_BOOT=BOOTIA32.EFI
+    GRUB_PACKAGE=grub-efi-ia32-bin
+    ;;
+  *)
+    echo "Unsupported UEFI architecture: $ARCH"
+    exit 1
+    ;;
+esac
+
 cp /etc/os-release /tmp
 chmod +x /tmp/os-release
 . /tmp/os-release
@@ -40,7 +57,6 @@ sudo mkdir -p ~/.work/chroot/etc/sudoers.d
 sudo mkdir -p ~/.work/chroot/etc/jconfig.d
 
 sudo cp chroot.sh ~/.work/chroot
-cp isolinux.cfg ~/.work
 cp default.sources.list ~/.work
 cp /etc/apt/sources.list ~/.work
 cp interfaces ~/.work
@@ -96,26 +112,45 @@ sudo umount -lf chroot/dev
 #reset back to default sources after chroot
 sudo cp default.sources.list chroot/etc/apt/sources.list
 
-#install needed cd iso creation tools
+#install needed UEFI ISO creation tools
 
-sudo apt-get install --yes isolinux squashfs-tools genisoimage
-#sbm???
+sudo apt-get install --yes "$GRUB_PACKAGE" dosfstools mtools squashfs-tools xorriso
 
-mkdir -p image/{casper,isolinux,install}
+mkdir -p image/{casper,boot/grub,EFI/BOOT}
 
 for file in chroot/boot/vmlinuz-*; do sudo cp $file image/casper/vmlinuz; done
 
 for file in chroot/boot/initrd.img-*; do sudo cp $file image/casper/initrd.gz; done
 
-cp /usr/lib/ISOLINUX/isolinux.bin image/isolinux/
-cp /usr/lib/syslinux/modules/bios/ldlinux.c32 image/isolinux/
+cat > image/boot/grub/grub.cfg <<'EOF'
+set timeout=30
+set default=0
 
-cp /boot/memtest86+.bin image/install/memtest
-cp /boot/sbm.img image/install/
+search --no-floppy --set=root --file /casper/vmlinuz
 
-echo jfLinux >image/isolinux/isolinux.txt
+menuentry "Start or install jfLinux" {
+  linux /casper/vmlinuz boot=casper quiet splash --
+  initrd /casper/initrd.gz
+}
 
-cp isolinux.cfg image/isolinux/isolinux.cfg
+menuentry "Check CD for defects" {
+  linux /casper/vmlinuz boot=casper integrity-check quiet splash --
+  initrd /casper/initrd.gz
+}
+EOF
+
+grub-mkstandalone \
+  --format="$GRUB_TARGET" \
+  --output="image/EFI/BOOT/$EFI_BOOT" \
+  --locales="" \
+  --fonts="" \
+  --modules="part_gpt part_msdos fat iso9660 normal boot linux search search_fs_file configfile" \
+  "boot/grub/grub.cfg=image/boot/grub/grub.cfg"
+
+dd if=/dev/zero of=image/boot/efi.img bs=1M count=4 status=none
+mkfs.vfat -F 12 image/boot/efi.img
+mmd -i image/boot/efi.img ::/EFI ::/EFI/BOOT
+mcopy -i image/boot/efi.img "image/EFI/BOOT/$EFI_BOOT" ::/EFI/BOOT/
 
 #create CD manifest
 
@@ -156,5 +191,7 @@ if [ -f jflinux.iso ]; then
 fi
 
 cd image
-sudo mkisofs -r -V "$IMAGE_LABEL" -cache-inodes -J -l -b isolinux/isolinux.bin -c isolinux/boot.cat -no-emul-boot -boot-load-size 4 -boot-info-table -o ../jflinux.iso .
+sudo xorriso -as mkisofs -r -V "$IMAGE_LABEL" -cache-inodes -J -l \
+  -eltorito-alt-boot -e boot/efi.img -no-emul-boot \
+  -isohybrid-gpt-basdat -o ../jflinux.iso .
 cd ..
