@@ -60,7 +60,7 @@ public class Menu {
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
         if (tabs.getTabCount() == 0) return;
-        BufferViewer viewer = (BufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
+        ConsoleBufferViewer viewer = (ConsoleBufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
         if (viewer == null) return;
         viewer.close();
       }
@@ -72,7 +72,7 @@ public class Menu {
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
         if (tabs.getTabCount() == 0) return;
-        BufferViewer viewer = (BufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
+        ConsoleBufferViewer viewer = (ConsoleBufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
         if (viewer == null) return;
         viewer.logFile();
       }
@@ -103,7 +103,7 @@ public class Menu {
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
         if (tabs.getTabCount() == 0) return;
-        BufferViewer viewer = (BufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");
+        ConsoleBufferViewer viewer = (ConsoleBufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");
         if (viewer == null) return;
         viewer.copy();
       }
@@ -115,7 +115,7 @@ public class Menu {
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
         if (tabs.getTabCount() == 0) return;
-        BufferViewer viewer = (BufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
+        ConsoleBufferViewer viewer = (ConsoleBufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
         if (viewer == null) return;
         viewer.paste();
       }
@@ -128,7 +128,7 @@ public class Menu {
     item.setMnemonic('T');
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
-        BufferViewer viewer;
+        ConsoleBufferViewer viewer;
         int oldFontSize = Settings.settings.fontSize;
         int oldFontX = Settings.settings.fontWidth;
         int oldFontY = Settings.settings.fontHeight;
@@ -141,7 +141,7 @@ public class Menu {
           oldFontY != Settings.settings.fontHeight ||
           oldFontDescent != Settings.settings.fontDescent;
         for(int a=0;a<tabs.getTabCount();a++) {
-          viewer = (BufferViewer)((JComponent)tabs.getComponentAt(a)).getClientProperty("buffer");
+          viewer = (ConsoleBufferViewer)((JComponent)tabs.getComponentAt(a)).getClientProperty("buffer");
           if (oldScrollBack != Settings.settings.scrollBack) viewer.changeScrollBack(Settings.settings.scrollBack);
           if (changeFont) {
             viewer.changeFont();
@@ -161,7 +161,7 @@ public class Menu {
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
         if (tabs.getTabCount() == 0) return;
-        BufferViewer viewer = (BufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
+        ConsoleBufferViewer viewer = (ConsoleBufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
         if (viewer == null) return;
         if (viewer.buffer.script != null) {
           JFAWT.showError("Error", "Another script is already running");
@@ -177,7 +177,7 @@ public class Menu {
     item.addActionListener(new java.awt.event.ActionListener() {
       public void actionPerformed(java.awt.event.ActionEvent evt) {
         if (tabs.getTabCount() == 0) return;
-        BufferViewer viewer = (BufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
+        ConsoleBufferViewer viewer = (ConsoleBufferViewer)((JComponent)tabs.getSelectedComponent()).getClientProperty("buffer");;
         if (viewer == null) return;
         viewer.buffer.script = null;
       }
@@ -239,7 +239,7 @@ public class Menu {
     profile.selectColor = Settings.settings.selectColor.getRGB();
     profile.fnt = Settings.fnt;
 
-    BufferViewer viewer = new BufferViewer(profile) {
+    ConsoleBufferViewer viewer = new ConsoleBufferViewer(profile) {
       public void close() {
         super.close();
         tabs.remove((JComponent)getClientProperty("panel"));

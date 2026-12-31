@@ -17,15 +17,15 @@ import javaforce.awt.*;
  *
  */
 
-public class BufferViewer extends JComponent implements KeyListener, MouseListener, MouseMotionListener, Buffer.UI {
+public class ConsoleBufferViewer extends JComponent implements KeyListener, MouseListener, MouseMotionListener, ConsoleBuffer.UI {
 
   public static boolean debug = false;
 
-  public Buffer buffer;
+  public ConsoleBuffer buffer;
   public Profile profile;
 
-  public BufferViewer(Profile profile) {
-    buffer = new Buffer(profile, this);
+  public ConsoleBufferViewer(Profile profile) {
+    buffer = new ConsoleBuffer(profile, this);
     this.profile = profile;
     changeFont();
   }

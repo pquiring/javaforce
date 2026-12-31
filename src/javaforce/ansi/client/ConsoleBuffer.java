@@ -27,7 +27,7 @@ import org.apache.sshd.client.session.ClientSession;
  *
  */
 
-public class Buffer implements Screen {
+public class ConsoleBuffer implements Screen {
 
   public static interface UI {
     public void signalRepaint(boolean findCursor, boolean revalidate);
@@ -35,7 +35,7 @@ public class Buffer implements Screen {
     public void close();
   }
 
-  public Buffer(Profile profile, UI ui) {
+  public ConsoleBuffer(Profile profile, UI ui) {
     this.profile = profile;
     this.ui = ui;
   }

@@ -46,7 +46,7 @@ public class Script {
     chpos = 0;
   }
 
-  public void input(char ch, Buffer buffer) {
+  public void input(char ch, ConsoleBuffer buffer) {
     if (!waiting) return;
     if (buflen == waitsiz) {
       for(int a=0;a<buflen-1;a++) buf[a] = buf[a+1];
@@ -64,7 +64,7 @@ public class Script {
   /**
    * Load and execute a script (*.scr)
    */
-  public static Script load(BufferViewer buffer) {
+  public static Script load(ConsoleBufferViewer buffer) {
 
     JFileChooser chooser = new JFileChooser();
     chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -131,7 +131,7 @@ public class Script {
     return ret;
   }
 
-  public synchronized boolean process(Buffer buffer) {
+  public synchronized boolean process(ConsoleBuffer buffer) {
     String cmd = "", arg  = "";
     if (waiting) return false;
     if (pos >= script.length) return true;

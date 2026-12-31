@@ -25,7 +25,7 @@ public class TermApp extends javax.swing.JFrame implements KeyEventDispatcher {
 
   public boolean dispatchKeyEvent(KeyEvent e) {
     //System.out.println("KeyEvent:" + e);
-    if ((e.getSource() instanceof BufferViewer) && (e.getKeyCode() == e.VK_TAB) && ((e.getModifiersEx() & JFAWT.KEY_MASKS) == 0)) {
+    if ((e.getSource() instanceof ConsoleBufferViewer) && (e.getKeyCode() == e.VK_TAB) && ((e.getModifiersEx() & JFAWT.KEY_MASKS) == 0)) {
       return true;  //do not pass on to next dispatch handler (prevents FocusManager from using TAB to switch tabs)
     }
     return false;  //pass on as normal
@@ -111,9 +111,9 @@ public class TermApp extends javax.swing.JFrame implements KeyEventDispatcher {
       Settings.settings.WindowYSize = size.height;
     }
     //resize all Buffers
-    BufferViewer buffer;
+    ConsoleBufferViewer buffer;
     for(int a=0;a<tabs.getTabCount();a++) {
-      buffer = (BufferViewer)((JComponent)tabs.getComponentAt(a)).getClientProperty("buffer");
+      buffer = (ConsoleBufferViewer)((JComponent)tabs.getComponentAt(a)).getClientProperty("buffer");
       buffer.changeSize();
     }
   }//GEN-LAST:event_formComponentResized
@@ -144,7 +144,7 @@ public class TermApp extends javax.swing.JFrame implements KeyEventDispatcher {
   public void exit() {
     Settings.saveSettings();
     while(tabs.getTabCount() > 0) {
-      BufferViewer buffer = (BufferViewer)((JComponent)tabs.getComponentAt(0)).getClientProperty("buffer");
+      ConsoleBufferViewer buffer = (ConsoleBufferViewer)((JComponent)tabs.getComponentAt(0)).getClientProperty("buffer");
       buffer.close();
     }
     System.exit(0);
